@@ -1,0 +1,93 @@
+# Local / self-hosted stack for CampusVault.
+#
+#   cp .env.example .env          # optional: customize secrets and storage
+#   docker compose up --build     # starts Postgres, runs migrations, starts the app
+#   docker compose --profile seed run --rm seed   # load demo data (DESTRUCTIVE: wipes data)
+#
+# App: http://localhost:3000
+# For local development with hot reload, run only `docker compose up db` and use
+# `pnpm dev` on the host.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: campusvault
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d campusvault"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      target: builder
+    command: ["pnpm", "db:deploy"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/campusvault?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/campusvault?schema=public
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      SESSION_SECRET: ${SESSION_SECRET:-local-compose-secret-change-me-please-32chars}
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      LOCAL_UPLOAD_DIR: /app/uploads
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      CLOUDINARY_UPLOAD_FOLDER: ${CLOUDINARY_UPLOAD_FOLDER:-campusvault}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-CampusVault <no-reply@campusvault.app>}
+      REQUIRE_UPLOAD_APPROVAL: ${REQUIRE_UPLOAD_APPROVAL:-false}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # One-shot demo data loader. Run explicitly; it deletes existing rows.
+  seed:
+    profiles: ["seed"]
+    build:
+      context: .
+      target: builder
+    command: ["pnpm", "db:seed"]
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/campusvault?schema=public
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@campusvault.app}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@12345}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+volumes:
+  pgdata:
+  uploads:

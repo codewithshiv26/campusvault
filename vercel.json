@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm db:deploy && pnpm build",
+  "outputDirectory": ".next",
+  "functions": {
+    "src/app/api/resources/route.ts": { "maxDuration": 60 },
+    "src/app/api/resources/[id]/route.ts": { "maxDuration": 60 },
+    "src/app/api/upload/sign/route.ts": { "maxDuration": 15 }
+  }
+}

@@ -1,0 +1,359 @@
+// CampusVault — Prisma schema
+// Provider: PostgreSQL (Neon in production, Docker/local for dev)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  MODERATOR
+  ADMIN
+}
+
+enum ResourceType {
+  PYQ
+  NOTES
+  TEST_PAPER
+  IMPORTANT_NOTES
+  ASSIGNMENT
+  LAB
+  SYLLABUS
+  OTHER
+}
+
+enum ResourceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReportReason {
+  SPAM
+  COPYRIGHT
+  WRONG_CONTENT
+  ABUSIVE
+  LOW_QUALITY
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  role          Role      @default(STUDENT)
+  avatarUrl     String?
+  bio           String?
+  emailVerified DateTime?
+  collegeId     String?
+  branchId      String?
+  semesterId    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  college  College?  @relation(fields: [collegeId], references: [id], onDelete: SetNull)
+  branch   Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  semester Semester? @relation(fields: [semesterId], references: [id], onDelete: SetNull)
+
+  accounts           Account[]
+  sessions           Session[]
+  verificationTokens VerificationToken[]
+  uploadedResources  Resource[]           @relation("ResourceUploader")
+  versions           ResourceVersion[]    @relation("VersionCreator")
+  downloads          Download[]
+  ratings            Rating[]
+  likes              Like[]
+  comments           Comment[]
+  bookmarks          Bookmark[]
+  reportsMade        Report[]             @relation("Reporter")
+  reportsResolved    Report[]             @relation("Resolver")
+
+  @@index([collegeId, branchId, semesterId])
+}
+
+model Account {
+  id                String @id @default(cuid())
+  userId            String
+  type              String @default("oauth")
+  provider          String
+  providerAccountId String
+  refreshToken      String?
+  accessToken       String?
+  expiresAt         Int?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expiresAt    DateTime
+  userAgent    String?
+  ipHash       String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model VerificationToken {
+  id         String   @id @default(cuid())
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  userId     String?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([identifier, token])
+  @@index([userId])
+  @@index([expires])
+}
+
+model College {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  city      String?
+  createdAt DateTime @default(now())
+
+  branches  Branch[]
+  resources Resource[]
+  users     User[]
+}
+
+model Branch {
+  id        String   @id @default(cuid())
+  collegeId String
+  name      String
+  code      String
+  createdAt DateTime @default(now())
+
+  college   College    @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  subjects  Subject[]
+  resources Resource[]
+  users     User[]
+
+  @@unique([collegeId, code])
+  @@index([collegeId])
+}
+
+model Semester {
+  id     String @id @default(cuid())
+  number Int    @unique
+  label  String
+
+  subjects  Subject[]
+  resources Resource[]
+  users     User[]
+}
+
+model Subject {
+  id         String @id @default(cuid())
+  branchId   String
+  semesterId String
+  name       String
+  code       String
+  credits    Int?
+  createdAt  DateTime @default(now())
+
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  semester  Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  resources Resource[]
+
+  @@unique([branchId, semesterId, code])
+  @@index([branchId, semesterId])
+}
+
+model Resource {
+  id           String         @id @default(cuid())
+  title        String
+  description  String
+  type         ResourceType
+  status       ResourceStatus @default(APPROVED)
+  examYear     Int?
+  collegeId    String
+  branchId     String
+  semesterId   String
+  subjectId    String
+  uploaderId   String
+  fileUrl      String
+  filePublicId String?
+  fileName     String
+  fileSize     Int
+  mimeType     String
+  fileHash     String?
+  thumbnailUrl String?
+  downloads    Int            @default(0)
+  ratingAvg    Float          @default(0)
+  ratingCount  Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  college   College   @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+  branch    Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  semester  Semester  @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  subject   Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  uploader  User      @relation("ResourceUploader", fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  versions  ResourceVersion[]
+  downloadsLog Download[]
+  ratings   Rating[]
+  likes     Like[]
+  comments  Comment[]
+  bookmarks Bookmark[]
+  reports   Report[]
+  tags      ResourceTag[]
+
+  @@index([semesterId, subjectId, type])
+  @@index([status, createdAt])
+  @@index([uploaderId])
+  @@index([collegeId, branchId])
+  @@index([fileHash])
+}
+
+model ResourceVersion {
+  id           String   @id @default(cuid())
+  resourceId   String
+  version      Int
+  fileUrl      String
+  filePublicId String?
+  fileName     String
+  fileSize     Int
+  mimeType     String
+  changelog    String?
+  createdById  String
+  createdAt    DateTime @default(now())
+
+  resource  Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  createdBy User     @relation("VersionCreator", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, version])
+  @@index([resourceId])
+}
+
+model Download {
+  id         String   @id @default(cuid())
+  resourceId String
+  userId     String
+  ipHash     String?
+  createdAt  DateTime @default(now())
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([resourceId])
+  @@index([userId, createdAt])
+}
+
+model Rating {
+  id         String   @id @default(cuid())
+  resourceId String
+  userId     String
+  value      Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, userId])
+  @@index([resourceId])
+}
+
+model Like {
+  id         String   @id @default(cuid())
+  resourceId String
+  userId     String
+  createdAt  DateTime @default(now())
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, userId])
+  @@index([resourceId])
+}
+
+model Comment {
+  id         String    @id @default(cuid())
+  resourceId String
+  userId     String
+  body       String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([resourceId, createdAt])
+}
+
+model Bookmark {
+  id         String   @id @default(cuid())
+  resourceId String
+  userId     String
+  createdAt  DateTime @default(now())
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([resourceId, userId])
+  @@index([userId])
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  resourceId   String
+  reporterId   String
+  reason       ReportReason
+  details      String?
+  status       ReportStatus @default(OPEN)
+  resolvedById String?
+  resolvedAt   DateTime?
+  createdAt    DateTime     @default(now())
+
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  reporter   User     @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  resolvedBy User?    @relation("Resolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([resourceId])
+}
+
+model Tag {
+  id   String @id @default(cuid())
+  name String @unique
+  slug String @unique
+
+  resources ResourceTag[]
+}
+
+model ResourceTag {
+  resourceId String
+  tagId      String
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([resourceId, tagId])
+  @@index([tagId])
+}

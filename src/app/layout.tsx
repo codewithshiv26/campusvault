@@ -1,0 +1,82 @@
+import type { Metadata, Viewport } from "next";
+import { Toaster } from "sonner";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { getSession } from "@/lib/session";
+import "./globals.css";
+
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(baseUrl),
+  title: {
+    default: "CampusVault — PYQs, notes & important questions for every semester",
+    template: "%s · CampusVault",
+  },
+  description:
+    "A student-run vault of previous year question papers, notes, test papers and important questions for every college, branch and semester. Search, download and contribute.",
+  keywords: [
+    "PYQ",
+    "previous year question papers",
+    "college notes",
+    "semester notes",
+    "important questions",
+    "engineering notes",
+    "CampusVault",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "CampusVault",
+    title: "CampusVault — Every PYQ and note, one search away",
+    description:
+      "Search and download PYQs, notes, test papers and important questions for every semester. Contribute your own and help your batch.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CampusVault — Every PYQ and note, one search away",
+    description:
+      "A student-run vault of PYQs, notes and important questions for every semester.",
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+  ],
+};
+
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d){document.documentElement.classList.add('dark')}}catch(e){}})();`;
+
+export default async function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const session = await getSession();
+  const user = session
+    ? {
+        id: session.user.id,
+        name: session.user.name,
+        email: session.user.email,
+        role: session.user.role,
+        avatarUrl: session.user.avatarUrl,
+      }
+    : null;
+
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <div className="flex min-h-screen flex-col">
+          <SiteHeader user={user} />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </div>
+        <Toaster richColors closeButton position="top-center" />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,63 @@
+import { prisma } from "@/lib/prisma";
+import { verifyPassword } from "@/lib/password";
+import { createSession, requestMeta } from "@/lib/session";
+import { loginSchema } from "@/lib/validation";
+import { mailConfigured } from "@/lib/mail";
+import { AppError } from "@/lib/errors";
+import { handleError, ok, readJson } from "@/lib/api";
+import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+
+export async function POST(request: Request) {
+  try {
+    const limit = rateLimit(rateLimitKey(request, "login"), 12, 10 * 60 * 1000);
+    if (!limit.ok) {
+      throw new AppError(
+        "Too many login attempts. Please wait a few minutes.",
+        429,
+        "RATE_LIMITED",
+      );
+    }
+
+    const input = await readJson(request, loginSchema);
+
+    const user = await prisma.user.findUnique({
+      where: { email: input.email },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        avatarUrl: true,
+        passwordHash: true,
+        emailVerified: true,
+      },
+    });
+
+    if (!user || !(await verifyPassword(input.password, user.passwordHash))) {
+      throw new AppError("Invalid email or password.", 401, "INVALID_CREDENTIALS");
+    }
+
+    if (!user.emailVerified && mailConfigured()) {
+      throw new AppError(
+        "Please verify your email before signing in. Check your inbox for the link.",
+        403,
+        "EMAIL_NOT_VERIFIED",
+      );
+    }
+
+    const meta = await requestMeta();
+    await createSession({ id: user.id, role: user.role }, meta);
+
+    return ok({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        avatarUrl: user.avatarUrl,
+      },
+    });
+  } catch (error) {
+    return handleError(error);
+  }
+}
