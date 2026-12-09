@@ -184,12 +184,10 @@ export function ResourceForm({
 
         payload = await apiFetch<{ resource: { id: string } }>(endpoint, {
           method,
-          headers: {
-            "Content-Type": "application/json",
-            ...(changelog ? { "x-changelog": changelog } : {}),
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...fields,
+            ...(changelog ? { changelog } : {}),
             file: {
               url: uploaded.url,
               publicId: uploaded.publicId,
@@ -207,9 +205,9 @@ export function ResourceForm({
           body.append(key, value);
         }
         if (file) body.append("file", file);
+        if (changelog) body.append("changelog", changelog);
         payload = await apiFetch<{ resource: { id: string } }>(endpoint, {
           method,
-          headers: changelog ? { "x-changelog": changelog } : undefined,
           body,
         });
       }

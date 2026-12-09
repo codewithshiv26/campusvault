@@ -78,7 +78,7 @@ export async function PATCH(request: Request, { params }: Context) {
       userId: session.user.id,
       newFile: payload.file,
       newFileHash: payload.fileHash,
-      changelog: request.headers.get("x-changelog"),
+      changelog: payload.changelog,
     });
 
     return ok({

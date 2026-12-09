@@ -28,7 +28,12 @@ const preuploadSchema = z.object({
   thumbnailUrl: z.string().url().max(2000).nullable().optional(),
 });
 
-const jsonSchema = resourceInputSchema.extend({ file: preuploadSchema });
+const changelogSchema = z.string().trim().max(300).optional();
+
+const jsonSchema = resourceInputSchema.extend({
+  file: preuploadSchema,
+  changelog: changelogSchema,
+});
 
 function formString(value: FormDataEntryValue | null): string | undefined {
   return typeof value === "string" ? value : undefined;
@@ -41,7 +46,12 @@ function mimeForExtension(ext: string): string {
 export async function parseResourcePayload(
   request: Request,
   options: { fileRequired?: boolean } = {},
-): Promise<{ input: ResourceInput; file: StoredFile | null; fileHash: string | null }> {
+): Promise<{
+  input: ResourceInput;
+  file: StoredFile | null;
+  fileHash: string | null;
+  changelog: string | null;
+}> {
   const contentType = request.headers.get("content-type") ?? "";
 
   if (contentType.includes("multipart/form-data")) {
@@ -57,6 +67,8 @@ export async function parseResourcePayload(
       examYear: formString(form.get("examYear")),
       tags: formString(form.get("tags")),
     });
+    const changelog =
+      changelogSchema.parse(formString(form.get("changelog"))) ?? null;
 
     const uploaded = form.get("file");
     if (uploaded instanceof File && uploaded.size > 0) {
@@ -83,13 +95,13 @@ export async function parseResourcePayload(
         mimeType: uploaded.type || mimeForExtension(check.ext),
         folder: uploadFolder(),
       });
-      return { input, file, fileHash: hashBuffer(buffer) };
+      return { input, file, fileHash: hashBuffer(buffer), changelog };
     }
 
     if (options.fileRequired) {
       throw new AppError("Please attach a file to upload.", 400, "FILE_REQUIRED");
     }
-    return { input, file: null, fileHash: null };
+    return { input, file: null, fileHash: null, changelog };
   }
 
   // JSON payload = file already uploaded directly to Cloudinary via a signature.
@@ -100,7 +112,7 @@ export async function parseResourcePayload(
     throw new AppError("Invalid JSON body", 400, "INVALID_JSON");
   }
   const parsed = jsonSchema.parse(json);
-  const { file: meta, ...rest } = parsed;
+  const { file: meta, changelog, ...rest } = parsed;
 
   if (storageDriver() !== "cloudinary") {
     throw new AppError(
@@ -152,5 +164,5 @@ export async function parseResourcePayload(
     thumbnailUrl: meta.thumbnailUrl ?? null,
   };
 
-  return { input: rest, file, fileHash: null };
+  return { input: rest, file, fileHash: null, changelog: changelog ?? null };
 }
