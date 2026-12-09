@@ -10,6 +10,7 @@ import {
   deleteResourceRecord,
   updateResourceRecord,
 } from "@/lib/resource-service";
+import { deleteStoredFile } from "@/lib/storage";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 
@@ -56,34 +57,41 @@ export async function PATCH(request: Request, { params }: Context) {
 
     const payload = await parseResourcePayload(request);
 
-    if (payload.file && payload.fileHash) {
-      const duplicate = await prisma.resource.findFirst({
-        where: { fileHash: payload.fileHash, NOT: { id } },
-        select: { id: true, title: true },
-      });
-      if (duplicate) {
-        return fail(
-          "That file already exists on another resource.",
-          409,
-          "DUPLICATE_FILE",
-          { duplicateOf: duplicate },
-        );
+    try {
+      if (payload.file && payload.fileHash) {
+        const duplicate = await prisma.resource.findFirst({
+          where: { fileHash: payload.fileHash, NOT: { id } },
+          select: { id: true, title: true },
+        });
+        if (duplicate) {
+          throw new AppError(
+            "That file already exists on another resource.",
+            409,
+            "DUPLICATE_FILE",
+            { duplicateOf: duplicate },
+          );
+        }
       }
+
+      const resource = await updateResourceRecord({
+        resourceId: id,
+        input: payload.input,
+        role: session.user.role,
+        userId: session.user.id,
+        newFile: payload.file,
+        newFileHash: payload.fileHash,
+        changelog: payload.changelog,
+      });
+
+      return ok({
+        resource: { id: resource.id, status: resource.status },
+      });
+    } catch (error) {
+      // A replacement file that never made it into the database would stay in
+      // storage forever, so clean it up again.
+      if (payload.file) await deleteStoredFile(payload.file);
+      return handleError(error);
     }
-
-    const resource = await updateResourceRecord({
-      resourceId: id,
-      input: payload.input,
-      role: session.user.role,
-      userId: session.user.id,
-      newFile: payload.file,
-      newFileHash: payload.fileHash,
-      changelog: payload.changelog,
-    });
-
-    return ok({
-      resource: { id: resource.id, status: resource.status },
-    });
   } catch (error) {
     return handleError(error);
   }

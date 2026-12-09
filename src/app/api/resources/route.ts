@@ -1,10 +1,11 @@
 import { AppError } from "@/lib/errors";
-import { apiUser, fail, handleError, ok } from "@/lib/api";
+import { apiUser, handleError, ok } from "@/lib/api";
 import { getSession } from "@/lib/session";
 import { listResources } from "@/lib/resources";
 import { resourceQuerySchema } from "@/lib/validation";
 import { parseResourcePayload } from "@/lib/resource-request";
 import { createResourceRecord } from "@/lib/resource-service";
+import { deleteStoredFile } from "@/lib/storage";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 
@@ -41,33 +42,40 @@ export async function POST(request: Request) {
       throw new AppError("Please attach a file to upload.", 400, "FILE_REQUIRED");
     }
 
-    if (payload.fileHash) {
-      const duplicate = await prisma.resource.findFirst({
-        where: { fileHash: payload.fileHash },
-        select: { id: true, title: true },
-      });
-      if (duplicate) {
-        return fail(
-          "This exact file has already been uploaded.",
-          409,
-          "DUPLICATE_FILE",
-          { duplicateOf: duplicate },
-        );
+    try {
+      if (payload.fileHash) {
+        const duplicate = await prisma.resource.findFirst({
+          where: { fileHash: payload.fileHash },
+          select: { id: true, title: true },
+        });
+        if (duplicate) {
+          throw new AppError(
+            "This exact file has already been uploaded.",
+            409,
+            "DUPLICATE_FILE",
+            { duplicateOf: duplicate },
+          );
+        }
       }
+
+      const resource = await createResourceRecord({
+        input: payload.input,
+        file: payload.file,
+        userId: session.user.id,
+        role: session.user.role,
+        fileHash: payload.fileHash,
+      });
+
+      return ok(
+        { resource: { id: resource.id, status: resource.status } },
+        201,
+      );
+    } catch (error) {
+      // The upload is not referenced by any resource, so remove it again
+      // instead of leaving an orphan behind in storage.
+      await deleteStoredFile(payload.file);
+      return handleError(error);
     }
-
-    const resource = await createResourceRecord({
-      input: payload.input,
-      file: payload.file,
-      userId: session.user.id,
-      role: session.user.role,
-      fileHash: payload.fileHash,
-    });
-
-    return ok(
-      { resource: { id: resource.id, status: resource.status } },
-      201,
-    );
   } catch (error) {
     return handleError(error);
   }
