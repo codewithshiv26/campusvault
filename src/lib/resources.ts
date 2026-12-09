@@ -185,13 +185,24 @@ export async function getTrendingTags(limit = 12) {
   }));
 }
 
+/**
+ * Headline numbers for the home page.
+ *
+ * Every figure describes what a visitor can actually reach, so pending and
+ * rejected uploads never inflate the resource, download or contributor totals.
+ */
 export async function getPlatformStats() {
   const [resources, downloads, subjects, contributors, colleges] =
     await Promise.all([
       prisma.resource.count({ where: { status: "APPROVED" } }),
-      prisma.resource.aggregate({ _sum: { downloads: true } }),
+      prisma.resource.aggregate({
+        _sum: { downloads: true },
+        where: { status: "APPROVED" },
+      }),
       prisma.subject.count(),
-      prisma.user.count({ where: { uploadedResources: { some: {} } } }),
+      prisma.user.count({
+        where: { uploadedResources: { some: { status: "APPROVED" } } },
+      }),
       prisma.college.count(),
     ]);
   return {
