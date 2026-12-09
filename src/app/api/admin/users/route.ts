@@ -43,6 +43,26 @@ export async function PATCH(request: Request) {
       );
     }
 
+    const target = await prisma.user.findUnique({
+      where: { id: input.id },
+      select: { role: true },
+    });
+    if (!target) {
+      throw new AppError("User not found.", 404, "NOT_FOUND");
+    }
+
+    // Never leave the platform without an administrator.
+    if (target.role === "ADMIN" && input.role !== "ADMIN") {
+      const admins = await prisma.user.count({ where: { role: "ADMIN" } });
+      if (admins <= 1) {
+        throw new AppError(
+          "This is the only admin account. Promote another admin first.",
+          409,
+          "LAST_ADMIN",
+        );
+      }
+    }
+
     const user = await prisma.user.update({
       where: { id: input.id },
       data: { role: input.role },
