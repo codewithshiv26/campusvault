@@ -198,6 +198,7 @@ For a plain VM: build the image, supply the same env vars, run migrations separa
 - Passwords are bcrypt-hashed; sessions are signed JWTs with DB-backed session rows and `httpOnly` cookies. Logout deletes the session row.
 - All API input is validated with Zod; output text is rendered by React (escaped). File names are sanitized and downloads use `X-Content-Type-Options: nosniff` and safe `Content-Disposition` values.
 - Upload validation checks extension, declared MIME and magic bytes. This is **not** antivirus scanning; untrusted files should still be served from a separate origin/CDN in a high-risk deployment.
+- Avatar URLs must be `https://` and point at a public host: loopback, private, link-local and internal names are rejected so a profile picture cannot be used to probe the network of whoever views it.
 - **Rate limiting is in-memory.** It works per process but is not shared across serverless instances. For multi-instance production, replace `src/lib/rate-limit.ts` with Upstash Redis or a similar store.
 - Without SMTP, development auto-verifies new accounts; production refuses sign-ups instead of silently skipping verification. Configure SMTP before exposing the app publicly.
 - Email verification and reset links are single-use tokens stored hashed in the DB with short expiry.
@@ -232,8 +233,8 @@ Checked on 2026-12-09 against a seeded local PostgreSQL 19 instance:
 
 - `pnpm typecheck` — passes.
 - `pnpm lint` — passes.
-- `pnpm test` — **3 files / 51 tests passed**.
-- `pnpm build` — succeeds and emits **46 routes**. Rendering is dynamic, so the build needs **no database connection**; this was verified with an unreachable `DATABASE_URL`.
+- `pnpm test` — **5 files / 73 tests passed**.
+- `pnpm build` — succeeds and emits **44 routes**. Rendering is dynamic, so the build needs **no database connection**; this was verified with an unreachable `DATABASE_URL`.
 - `pnpm test:e2e` — **2 passed** (home page; sign in → upload → download).
 
 A harmless Prisma warning notes that the `package.json#prisma` seed config is deprecated in Prisma 7; the project pins Prisma 6, so it is safe today. CI (`.github/workflows/ci.yml`) repeats typecheck, lint, unit tests, build and Playwright against a disposable Postgres service.
