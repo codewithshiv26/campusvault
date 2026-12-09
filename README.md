@@ -9,7 +9,7 @@ Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 ## 1. What's included
 
 ### Student-facing
-- Email/password registration, login, logout, email verification and password reset.
+- Email/password registration, login, logout, email verification and password reset, plus a resend-verification flow and an in-app change-password page that signs out other devices.
 - Browse resources with filters for **college, branch, semester, subject, type, year and tag**, full-text search, sorting (recent / popular / top-rated / most-downloaded) and pagination.
 - Resource detail page with a PDF/image preview, metadata, description, tags, version history, uploader profile link and related resources.
 - Downloads with a server-side download counter, 5-star ratings, like/upvote, bookmarks, comments and abuse reports.
@@ -69,7 +69,7 @@ pnpm dev                       # http://localhost:3000
 | Moderator | `mod@campusvault.app` | `Admin@12345` |
 | Student | `aarav.sharma@student.campusvault.app` | `Password@123` |
 
-With no `SMTP_HOST` configured, accounts are auto-verified and verification/reset links are written to the server log, so the whole auth flow works offline.
+With no `SMTP_HOST` configured, new accounts are auto-verified in development (and no email is sent), so the whole auth flow works offline. In production, sign-ups are refused until SMTP is configured, so email ownership is always proven.
 
 ---
 
@@ -88,7 +88,7 @@ Copy `.env.example` to `.env` (local) or `.env.deploy` (deploy script). Never co
 | `CLOUDINARY_API_KEY` | prod only | — | Cloudinary API key (used to sign direct uploads). |
 | `CLOUDINARY_API_SECRET` | prod only | — | Cloudinary API secret. Keep server-side only. |
 | `CLOUDINARY_UPLOAD_FOLDER` | no | `campusvault` | Folder prefix for uploaded assets. |
-| `SMTP_HOST` | no | empty | When empty, emails are logged and accounts auto-verify (dev only). |
+| `SMTP_HOST` | no | empty | When empty, development auto-verifies new accounts; production refuses sign-ups. |
 | `SMTP_PORT` | no | `587` | SMTP port. |
 | `SMTP_USER` / `SMTP_PASS` | no | empty | SMTP credentials. |
 | `SMTP_FROM` | no | `CampusVault <no-reply@campusvault.app>` | From address. |
@@ -114,7 +114,7 @@ Copy `.env.example` to `.env` (local) or `.env.deploy` (deploy script). Never co
 | `pnpm db:seed` | Load demo data (**destructive**) |
 | `pnpm db:reset` | Reset the local database |
 
-CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, unit tests, a production build and Playwright against a Postgres service. Playwright browsers need `pnpm exec playwright install --with-deps chromium` on a fresh machine.
+CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit tests, a production build and Playwright against a Postgres service. Playwright browsers need `pnpm exec playwright install --with-deps chromium` on a fresh machine.
 
 ---
 
@@ -122,16 +122,17 @@ CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, unit tests,
 
 | Method & path | Purpose | Access |
 | --- | --- | --- |
-| `POST /api/auth/register`, `/login`, `/logout`, `/verify-email`, `/forgot-password`, `/reset-password` | Auth flows | public / token |
+| `POST /api/auth/register`, `/login`, `/logout`, `/verify-email`, `/resend-verification`, `/forgot-password`, `/reset-password` | Auth flows | public / token |
+| `POST /api/auth/change-password` | Change password and revoke other sessions | authenticated |
 | `GET /api/taxonomy` | Colleges, semesters, subjects for forms | public |
 | `GET /api/resources`, `GET /api/resources/[id]` | Browse and detail | public (approved only) |
 | `POST /api/resources`, `PATCH`/`DELETE /api/resources/[id]` | Create / edit / delete | authenticated, owner or staff |
-| `POST /api/resources/[id]/download` | Increment counter and get a signed/local file URL | authenticated |
+| `POST /api/resources/[id]/download` | Increment counter and get a signed/local file URL (optionally `{ versionId }`) | authenticated |
 | `POST /api/resources/[id]/rate`, `/bookmark`, `/like`, `/comments` | Interactions | authenticated |
 | `POST /api/reports` | Report a resource | authenticated |
-| `GET /api/profile` (via `PATCH`) | Update own profile | authenticated |
+| `PATCH /api/profile` | Update own profile | authenticated |
 | `POST /api/upload/sign` | Cloudinary direct-upload signature | authenticated |
-| `GET /api/files/[...path]` | Serve local dev uploads with safe headers | dev storage only |
+| `GET /api/files/[...path]` | Serve local dev uploads with visibility checks and safe headers | approved files public; unpublished files owner/staff only |
 | `GET/PATCH /api/admin/users` | User role management | staff/admin |
 | `GET/PATCH /api/admin/resources` | Moderation queue | staff/admin |
 | `GET/PATCH /api/admin/reports` | Report queue | staff/admin |
@@ -197,7 +198,7 @@ For a plain VM: build the image, supply the same env vars, run migrations separa
 - All API input is validated with Zod; output text is rendered by React (escaped). File names are sanitized and downloads use `X-Content-Type-Options: nosniff` and safe `Content-Disposition` values.
 - Upload validation checks extension, declared MIME and magic bytes. This is **not** antivirus scanning; untrusted files should still be served from a separate origin/CDN in a high-risk deployment.
 - **Rate limiting is in-memory.** It works per process but is not shared across serverless instances. For multi-instance production, replace `src/lib/rate-limit.ts` with Upstash Redis or a similar store.
-- Without SMTP, accounts are auto-verified by design for local development. Configure SMTP before exposing the app publicly, otherwise email ownership is not proven.
+- Without SMTP, development auto-verifies new accounts; production refuses sign-ups instead of silently skipping verification. Configure SMTP before exposing the app publicly.
 - Email verification and reset links are single-use tokens stored hashed in the DB with short expiry.
 - `local` storage writes to disk and is refused when `NODE_ENV=production`; Vercel deployments must use Cloudinary because the filesystem is ephemeral.
 - There is no OAuth/SSO, no full-text search engine (Postgres `ILIKE`/filters are used), no anti-virus integration and no email HTML template builder. These are intentional scope choices, not hidden omissions.
@@ -224,6 +225,14 @@ vercel.json              Vercel framework/build/function config
 
 ---
 
-## 9. Known build output
+## 9. Verified build output
 
-At the time of packaging: `pnpm typecheck` passes, `pnpm test` reports **3 files / 51 tests passed**, `pnpm build` compiles and prerenders **32 routes**, and `pnpm test:e2e` reports **2 passed** against a seeded local database. A harmless Prisma warning notes that the `package.json#prisma` seed config is deprecated in Prisma 7; the project pins Prisma 6, so it is safe today.
+Checked on 2026-12-09 against a seeded local PostgreSQL 19 instance:
+
+- `pnpm typecheck` — passes.
+- `pnpm lint` — passes.
+- `pnpm test` — **3 files / 51 tests passed**.
+- `pnpm build` — succeeds and emits **46 routes**. Rendering is dynamic, so the build needs **no database connection**; this was verified with an unreachable `DATABASE_URL`.
+- `pnpm test:e2e` — **2 passed** (home page; sign in → upload → download).
+
+A harmless Prisma warning notes that the `package.json#prisma` seed config is deprecated in Prisma 7; the project pins Prisma 6, so it is safe today. CI (`.github/workflows/ci.yml`) repeats typecheck, lint, unit tests, build and Playwright against a disposable Postgres service.
