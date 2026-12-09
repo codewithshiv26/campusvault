@@ -101,12 +101,12 @@ export async function POST(request: Request) {
       },
     });
 
-    const token = await createToken(
-      verifyIdentifier(input.email),
-      user.id,
-      60 * 24,
-    );
-    await sendVerificationEmail(input.email, token);
+    const token = autoVerify
+      ? null
+      : await createToken(verifyIdentifier(input.email), user.id, 60 * 24);
+    if (token) {
+      await sendVerificationEmail(input.email, token);
+    }
 
     if (autoVerify) {
       const meta = await requestMeta();

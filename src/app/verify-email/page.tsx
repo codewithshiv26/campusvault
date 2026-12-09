@@ -48,7 +48,7 @@ export default async function VerifyEmailPage({
       ) : (
         <AuthNotice>
           In local development without SMTP configured, accounts are verified
-          automatically and the link is printed in the server terminal.
+          automatically, so no email is sent.
         </AuthNotice>
       )}
       <ResendVerification />
