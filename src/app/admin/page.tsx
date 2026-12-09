@@ -10,8 +10,9 @@ export const metadata: Metadata = { title: "Admin console" };
 
 export default async function AdminPage() {
   const session = await requireStaff("/admin");
+  const isAdmin = session.user.role === "ADMIN";
 
-  const [pending, reports, users, taxonomy] = await Promise.all([
+  const [pending, reports] = await Promise.all([
     prisma.resource.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "asc" },
@@ -40,21 +41,28 @@ export default async function AdminPage() {
         },
       },
     }),
-    prisma.user.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 100,
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        emailVerified: true,
-        createdAt: true,
-        _count: { select: { uploadedResources: true } },
-      },
-    }),
-    getTaxonomy(),
   ]);
+
+  // Only admins can manage users and taxonomy; don't ship those records to
+  // moderator sessions at all.
+  const [users, taxonomy] = isAdmin
+    ? await Promise.all([
+        prisma.user.findMany({
+          orderBy: { createdAt: "desc" },
+          take: 100,
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            emailVerified: true,
+            createdAt: true,
+            _count: { select: { uploadedResources: true } },
+          },
+        }),
+        getTaxonomy(),
+      ])
+    : [[], { colleges: [], semesters: [], subjects: [] }];
 
   return (
     <div className="container py-10">
@@ -84,6 +92,7 @@ export default async function AdminPage() {
           users={users}
           taxonomy={taxonomy}
           currentUserId={session.user.id}
+          isAdmin={isAdmin}
         />
       </div>
     </div>

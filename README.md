@@ -19,9 +19,9 @@ Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 
 ### Staff/admin
 - Role-based access control: `STUDENT`, `MODERATOR`, `ADMIN`.
-- Admin panel with four tabs: moderation queue, user management, reports and taxonomy management.
+- Admin panel with three tabs: moderation (including the report queue), user management and taxonomy management. Moderators see only moderation; user and taxonomy management are admin-only.
 - Taxonomy CRUD for colleges, branches, **semesters** and subjects.
-- Moderation actions: approve, reject/feature toggle, delete resources and resolve reports.
+- Moderation actions: approve, reject, delete resources and resolve or dismiss reports.
 - Optional `REQUIRE_UPLOAD_APPROVAL=true` gate so new uploads stay hidden until approved.
 
 ### Platform
@@ -134,7 +134,7 @@ CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit 
 | `PATCH /api/profile` | Update own profile | authenticated |
 | `POST /api/upload/sign` | Cloudinary direct-upload signature | authenticated |
 | `GET /api/files/[...path]` | Serve local dev uploads with visibility checks and safe headers | approved files public; unpublished files owner/staff only |
-| `GET/PATCH /api/admin/users` | User role management | staff/admin |
+| `GET/PATCH /api/admin/users` | User role management | admin |
 | `GET/PATCH /api/admin/resources` | Moderation queue | staff/admin |
 | `GET/PATCH /api/admin/reports` | Report queue | staff/admin |
 | `GET/POST/DELETE /api/admin/taxonomy` | Taxonomy CRUD | staff (read), admin (write) |

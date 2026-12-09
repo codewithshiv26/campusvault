@@ -89,16 +89,21 @@ export function AdminConsole({
   users,
   taxonomy,
   currentUserId,
+  isAdmin,
 }: {
   pending: PendingResourceData[];
   reports: OpenReportData[];
   users: AdminUserData[];
   taxonomy: TaxonomyData;
   currentUserId: string;
+  isAdmin: boolean;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("moderation");
   const [busy, setBusy] = useState<string | null>(null);
+  const tabs = isAdmin
+    ? TABS
+    : TABS.filter((item) => item.id === "moderation");
 
   async function moderate(id: string, status: "APPROVED" | "REJECTED") {
     setBusy(id);
@@ -213,7 +218,7 @@ export function AdminConsole({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
-        {TABS.map((item) => (
+        {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
