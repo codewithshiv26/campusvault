@@ -84,6 +84,7 @@ Copy `.env.example` to `.env` (local) or `.env.deploy` (deploy script). Never co
 | `SESSION_SECRET` | yes (≥32 chars) | dev placeholder | Signs session JWTs. Generate with `openssl rand -base64 48`. |
 | `STORAGE_DRIVER` | yes | `local` | `local` for development only; **`cloudinary` is enforced in production**. |
 | `LOCAL_UPLOAD_DIR` | no | `./public/uploads` | Directory for dev uploads (Compose sets `/app/uploads`). |
+| `ALLOW_LOCAL_STORAGE_IN_PRODUCTION` | no | `false` | Allow disk storage in production; only for self-hosted deployments with a persistent volume. |
 | `CLOUDINARY_CLOUD_NAME` | prod only | — | Cloudinary cloud name. |
 | `CLOUDINARY_API_KEY` | prod only | — | Cloudinary API key (used to sign direct uploads). |
 | `CLOUDINARY_API_SECRET` | prod only | — | Cloudinary API secret. Keep server-side only. |
