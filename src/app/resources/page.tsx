@@ -48,6 +48,7 @@ export default async function ResourcesPage({
   const data = await listResources({ ...query, page }, session?.user ?? null);
 
   const activeType = query.type ? RESOURCE_TYPE_LABELS[query.type] : null;
+  const uploaderName = query.uploader ? data.items[0]?.uploader.name : null;
 
   return (
     <>
@@ -115,7 +116,12 @@ export default async function ResourcesPage({
               ) : null}
               {activeType ? <Badge variant="secondary">{activeType}</Badge> : null}
               {query.tag ? <Badge variant="secondary">#{query.tag}</Badge> : null}
-              {query.q || activeType || query.tag ? (
+              {query.uploader ? (
+                <Badge variant="secondary">
+                  By {uploaderName ?? "contributor"}
+                </Badge>
+              ) : null}
+              {query.q || activeType || query.tag || query.uploader ? (
                 <Link
                   href="/resources"
                   className="text-xs text-muted-foreground hover:text-foreground"

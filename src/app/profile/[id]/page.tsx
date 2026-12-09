@@ -154,6 +154,13 @@ export default async function ProfilePage({ params }: Context) {
             <Link href="/resources/new" className={buttonVariants({ size: "sm" })}>
               <Upload className="h-4 w-4" /> Upload
             </Link>
+          ) : user._count.uploadedResources > resources.length ? (
+            <Link
+              href={`/resources?uploader=${user.id}`}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              View all uploads
+            </Link>
           ) : null}
         </div>
 

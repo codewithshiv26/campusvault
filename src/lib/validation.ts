@@ -129,6 +129,7 @@ export const resourceQuerySchema = z.object({
   type: z.enum(RESOURCE_TYPE_VALUES).optional(),
   year: z.coerce.number().int().min(1990).max(2100).optional(),
   tag: z.string().trim().max(60).optional(),
+  uploader: z.string().trim().max(50).optional(),
   sort: z.enum(SORT_VALUES).optional(),
   page: z.coerce.number().int().min(1).max(10000).optional(),
 });

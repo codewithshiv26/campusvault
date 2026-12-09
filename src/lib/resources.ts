@@ -83,6 +83,7 @@ export async function listResources(options: ListOptions, viewer: Viewer) {
   if (options.type) where.type = options.type;
   if (options.year) where.examYear = options.year;
   if (options.tag) where.tags = { some: { tag: { slug: options.tag } } };
+  if (options.uploader) where.uploaderId = options.uploader;
 
   const q = options.q?.trim();
   if (q) {
