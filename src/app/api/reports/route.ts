@@ -1,5 +1,6 @@
 import { apiUser, fail, handleError, ok, readJson } from "@/lib/api";
 import { AppError } from "@/lib/errors";
+import { isStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { reportSchema, sanitizeText } from "@/lib/validation";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
@@ -20,9 +21,16 @@ export async function POST(request: Request) {
 
     const resource = await prisma.resource.findUnique({
       where: { id: resourceId },
-      select: { id: true },
+      select: { id: true, status: true, uploaderId: true },
     });
     if (!resource) {
+      throw new AppError("Resource not found.", 404, "NOT_FOUND");
+    }
+    const visible =
+      resource.status === "APPROVED" ||
+      resource.uploaderId === session.user.id ||
+      isStaff(session.user.role);
+    if (!visible) {
       throw new AppError("Resource not found.", 404, "NOT_FOUND");
     }
 
