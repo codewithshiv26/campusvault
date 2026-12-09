@@ -26,25 +26,22 @@ export async function GET(
   const searchParams = new URL(request.url).searchParams;
   const download = searchParams.has("download");
 
+  const requested = searchParams.get("name") ?? fileName;
+  const safeName =
+    requested
+      .replace(/[^a-zA-Z0-9._ -]/g, "_")
+      .replace(/^\.+/, "")
+      .slice(0, 120)
+      .trim() || "download";
+
   const headers = new Headers({
     "Content-Type": mimeType,
     "Content-Length": String(buffer.byteLength),
     "Cache-Control": "public, max-age=3600",
     "X-Content-Type-Options": "nosniff",
+    // Always be explicit: previews stay inline, downloads are attachments.
+    "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${safeName}"`,
   });
-  if (download) {
-    const requested = searchParams.get("name") ?? fileName;
-    const safeName =
-      requested
-        .replace(/[^a-zA-Z0-9._ -]/g, "_")
-        .replace(/^\.+/, "")
-        .slice(0, 120)
-        .trim() || "download";
-    headers.set(
-      "Content-Disposition",
-      `attachment; filename="${safeName}"`,
-    );
-  }
 
   return new NextResponse(new Uint8Array(buffer), { headers });
 }
