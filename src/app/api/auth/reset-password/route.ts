@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     }
 
     const input = await readJson(request, resetPasswordSchema);
-    const record = await consumeToken(null, input.token);
+    const record = await consumeToken("reset", null, input.token);
     if (!record?.userId) {
       throw new AppError(
         "This reset link is invalid or has expired. Request a new one.",

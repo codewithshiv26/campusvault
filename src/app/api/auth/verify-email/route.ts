@@ -5,7 +5,7 @@ import { appUrl } from "@/lib/mail";
 
 export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token") ?? "";
-  const record = await consumeToken(null, token);
+  const record = await consumeToken("verify", null, token);
 
   if (!record?.userId) {
     return NextResponse.redirect(

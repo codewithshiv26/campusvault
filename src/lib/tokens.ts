@@ -29,8 +29,14 @@ export async function createToken(
   return raw;
 }
 
-/** Returns the token row and deletes it (single use). */
+export type TokenPurpose = "verify" | "reset";
+
+/**
+ * Returns the token row and deletes it (single use). The purpose is checked so
+ * an email-verification link can never be replayed as a password-reset link.
+ */
 export async function consumeToken(
+  purpose: TokenPurpose,
   identifier: string | null,
   rawToken: string,
 ) {
@@ -39,6 +45,7 @@ export async function consumeToken(
     where: { token: hashToken(rawToken) },
   });
   if (!record) return null;
+  if (!record.identifier.startsWith(`${purpose}:`)) return null;
   if (identifier && record.identifier !== identifier) return null;
   if (record.expires.getTime() <= Date.now()) {
     await prisma.verificationToken
