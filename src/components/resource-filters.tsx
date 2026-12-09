@@ -57,6 +57,12 @@ export function ResourceFilters({
       (!semesterId || subject.semesterId === semesterId),
   );
 
+  // The subject list is only usable once a branch and a semester are picked,
+  // but a subject can be applied on its own (the resource breadcrumb links
+  // to `/resources?subject=…`). Keep that filter alive when the form is
+  // submitted again.
+  const subjectLocked = !branchId || !semesterId;
+
   const hasFilters = Boolean(
     current.q ||
       current.college ||
@@ -203,12 +209,10 @@ export function ResourceFilters({
             name="subject"
             value={subjectId}
             onChange={(event) => setSubjectId(event.target.value)}
-            disabled={!branchId || !semesterId}
+            disabled={subjectLocked}
           >
             <option value="">
-              {!branchId || !semesterId
-                ? "Pick branch + semester"
-                : "All subjects"}
+              {subjectLocked ? "Pick branch + semester" : "All subjects"}
             </option>
             {subjects.map((subject) => (
               <option key={subject.id} value={subject.id}>
@@ -216,6 +220,9 @@ export function ResourceFilters({
               </option>
             ))}
           </Select>
+          {subjectLocked ? (
+            <input type="hidden" name="subject" value={subjectId} />
+          ) : null}
         </div>
 
         <div className="space-y-1.5">

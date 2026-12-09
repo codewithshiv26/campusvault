@@ -49,6 +49,9 @@ export default async function ResourcesPage({
 
   const activeType = query.type ? RESOURCE_TYPE_LABELS[query.type] : null;
   const uploaderName = query.uploader ? data.items[0]?.uploader.name : null;
+  const activeSubject = query.subject
+    ? taxonomy.subjects.find((subject) => subject.id === query.subject)
+    : null;
 
   return (
     <>
@@ -115,13 +118,22 @@ export default async function ResourcesPage({
                 <Badge variant="secondary">Search: {query.q}</Badge>
               ) : null}
               {activeType ? <Badge variant="secondary">{activeType}</Badge> : null}
+              {activeSubject ? (
+                <Badge variant="secondary">
+                  {activeSubject.code} · {activeSubject.name}
+                </Badge>
+              ) : null}
               {query.tag ? <Badge variant="secondary">#{query.tag}</Badge> : null}
               {query.uploader ? (
                 <Badge variant="secondary">
                   By {uploaderName ?? "contributor"}
                 </Badge>
               ) : null}
-              {query.q || activeType || query.tag || query.uploader ? (
+              {query.q ||
+              activeType ||
+              activeSubject ||
+              query.tag ||
+              query.uploader ? (
                 <Link
                   href="/resources"
                   className="text-xs text-muted-foreground hover:text-foreground"
