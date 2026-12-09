@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { verifyPassword } from "@/lib/password";
+import { DUMMY_PASSWORD_HASH, verifyPassword } from "@/lib/password";
 import { createSession, requestMeta } from "@/lib/session";
 import { loginSchema } from "@/lib/validation";
 import { AppError } from "@/lib/errors";
@@ -32,7 +32,13 @@ export async function POST(request: Request) {
       },
     });
 
-    if (!user || !(await verifyPassword(input.password, user.passwordHash))) {
+    // Always run bcrypt, even for unknown emails, so response time does not
+    // reveal whether an account exists.
+    const passwordOk = await verifyPassword(
+      input.password,
+      user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+    );
+    if (!user || !passwordOk) {
       throw new AppError("Invalid email or password.", 401, "INVALID_CREDENTIALS");
     }
 
