@@ -2,6 +2,7 @@ import { apiUser, handleError, ok } from "@/lib/api";
 import { AppError } from "@/lib/errors";
 import { isStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { toggleBookmark } from "@/lib/toggle";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -16,7 +17,6 @@ export async function POST(request: Request, { params }: Context) {
         id: true,
         status: true,
         uploaderId: true,
-        _count: { select: { bookmarks: true } },
       },
     });
     if (!resource) {
@@ -30,22 +30,8 @@ export async function POST(request: Request, { params }: Context) {
       throw new AppError("Resource not found.", 404, "NOT_FOUND");
     }
 
-    const key = { resourceId: id, userId: session.user.id };
-    const existing = await prisma.bookmark.findUnique({
-      where: { resourceId_userId: key },
-      select: { id: true },
-    });
-
-    if (existing) {
-      await prisma.bookmark.delete({ where: { id: existing.id } });
-      return ok({
-        bookmarked: false,
-        count: Math.max(0, resource._count.bookmarks - 1),
-      });
-    }
-
-    await prisma.bookmark.create({ data: key });
-    return ok({ bookmarked: true, count: resource._count.bookmarks + 1 });
+    const { active, count } = await toggleBookmark(id, session.user.id);
+    return ok({ bookmarked: active, count });
   } catch (error) {
     return handleError(error);
   }

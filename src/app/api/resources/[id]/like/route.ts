@@ -2,6 +2,7 @@ import { apiUser, handleError, ok } from "@/lib/api";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
+import { toggleLike } from "@/lib/toggle";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -20,7 +21,6 @@ export async function POST(request: Request, { params }: Context) {
       select: {
         id: true,
         status: true,
-        _count: { select: { likes: true } },
       },
     });
     if (!resource) {
@@ -34,22 +34,8 @@ export async function POST(request: Request, { params }: Context) {
       );
     }
 
-    const key = { resourceId: id, userId: session.user.id };
-    const existing = await prisma.like.findUnique({
-      where: { resourceId_userId: key },
-      select: { id: true },
-    });
-
-    if (existing) {
-      await prisma.like.delete({ where: { id: existing.id } });
-      return ok({
-        liked: false,
-        count: Math.max(0, resource._count.likes - 1),
-      });
-    }
-
-    await prisma.like.create({ data: key });
-    return ok({ liked: true, count: resource._count.likes + 1 });
+    const { active, count } = await toggleLike(id, session.user.id);
+    return ok({ liked: active, count });
   } catch (error) {
     return handleError(error);
   }
