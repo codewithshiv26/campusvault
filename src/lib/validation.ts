@@ -17,6 +17,25 @@ const optionalId = z.preprocess(
   z.string().trim().min(1).max(50).optional(),
 );
 
+/**
+ * Query parameters arrive as empty strings whenever a plain HTML form submits
+ * an untouched field. An empty value means "no filter", so it must not be
+ * treated as an invalid value - otherwise a single empty field would make the
+ * whole query fail and silently drop every other filter as well.
+ */
+const emptyToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
+const optionalQueryText = (max: number) =>
+  z.preprocess(emptyToUndefined, z.string().trim().max(max).optional());
+
+const optionalQueryNumber = (schema: z.ZodNumber) =>
+  z.preprocess(emptyToUndefined, schema.optional());
+
+const optionalQueryEnum = <T extends readonly [string, ...string[]]>(
+  values: T,
+) => z.preprocess(emptyToUndefined, z.enum(values).optional());
+
 export const emailSchema = z
   .string()
   .trim()
@@ -215,17 +234,17 @@ export const resourceInputSchema = z.object({
 export type ResourceInput = z.infer<typeof resourceInputSchema>;
 
 export const resourceQuerySchema = z.object({
-  q: z.string().trim().max(120).optional(),
-  college: z.string().trim().max(50).optional(),
-  branch: z.string().trim().max(50).optional(),
-  semester: z.string().trim().max(50).optional(),
-  subject: z.string().trim().max(50).optional(),
-  type: z.enum(RESOURCE_TYPE_VALUES).optional(),
-  year: z.coerce.number().int().min(1990).max(2100).optional(),
-  tag: z.string().trim().max(60).optional(),
-  uploader: z.string().trim().max(50).optional(),
-  sort: z.enum(SORT_VALUES).optional(),
-  page: z.coerce.number().int().min(1).max(10000).optional(),
+  q: optionalQueryText(120),
+  college: optionalQueryText(50),
+  branch: optionalQueryText(50),
+  semester: optionalQueryText(50),
+  subject: optionalQueryText(50),
+  type: optionalQueryEnum(RESOURCE_TYPE_VALUES),
+  year: optionalQueryNumber(z.coerce.number().int().min(1990).max(2100)),
+  tag: optionalQueryText(60),
+  uploader: optionalQueryText(50),
+  sort: optionalQueryEnum(SORT_VALUES),
+  page: optionalQueryNumber(z.coerce.number().int().min(1).max(10000)),
 });
 
 export type ResourceQuery = z.infer<typeof resourceQuerySchema>;

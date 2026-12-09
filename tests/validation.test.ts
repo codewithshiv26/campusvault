@@ -177,6 +177,56 @@ describe("resourceQuerySchema", () => {
       resourceQuerySchema.safeParse({ uploader: "x".repeat(51) }).success,
     ).toBe(false);
   });
+
+  it("treats the empty strings of an untouched filter form as no filter", () => {
+    const parsed = resourceQuerySchema.parse({
+      q: "",
+      type: "",
+      college: "",
+      branch: "",
+      semester: "",
+      subject: "",
+      year: "",
+      tag: "",
+      uploader: "",
+      sort: "",
+      page: "",
+    });
+    expect(parsed.q).toBeUndefined();
+    expect(parsed.type).toBeUndefined();
+    expect(parsed.college).toBeUndefined();
+    expect(parsed.branch).toBeUndefined();
+    expect(parsed.semester).toBeUndefined();
+    expect(parsed.subject).toBeUndefined();
+    expect(parsed.year).toBeUndefined();
+    expect(parsed.tag).toBeUndefined();
+    expect(parsed.uploader).toBeUndefined();
+    expect(parsed.sort).toBeUndefined();
+    expect(parsed.page).toBeUndefined();
+  });
+
+  it("keeps the other filters when one field is empty", () => {
+    const parsed = resourceQuerySchema.parse({
+      type: "",
+      year: "",
+      subject: "subject-1",
+      sort: "downloads",
+    });
+    expect(parsed.subject).toBe("subject-1");
+    expect(parsed.sort).toBe("downloads");
+    expect(parsed.type).toBeUndefined();
+    expect(parsed.year).toBeUndefined();
+  });
+
+  it("still rejects values that are not valid filters", () => {
+    expect(resourceQuerySchema.safeParse({ year: "not-a-year" }).success).toBe(
+      false,
+    );
+    expect(resourceQuerySchema.safeParse({ type: "NOPE" }).success).toBe(false);
+    expect(resourceQuerySchema.safeParse({ sort: "random" }).success).toBe(
+      false,
+    );
+  });
 });
 
 describe("commentSchema and ratingSchema", () => {
