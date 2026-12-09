@@ -229,12 +229,19 @@ export async function deleteResourceRecord(resourceId: string) {
 
   await prisma.resource.delete({ where: { id: resourceId } });
 
+  const seen = new Set<string>();
   const files = [
     { url: resource.fileUrl, publicId: resource.filePublicId },
     ...resource.versions.map((version) => ({
       url: version.fileUrl,
       publicId: version.filePublicId,
     })),
-  ];
+  ].filter((file) => {
+    // The current file is also the latest version's file; delete it once.
+    const key = file.publicId ?? file.url;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   await Promise.all(files.map((file) => deleteStoredFile(file)));
 }

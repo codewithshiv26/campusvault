@@ -171,16 +171,36 @@ export async function deleteStoredFile(file: {
   try {
     if (file.publicId && isCloudinaryConfigured()) {
       configureCloudinary();
-      await cloudinary.uploader.destroy(file.publicId, {
-        resource_type: "image",
-        invalidate: true,
-      });
+      // Uploads use resource_type "auto", so an asset may be stored as
+      // "image" (PDFs) or "raw" (Office documents). Try both.
+      let deleted = false;
+      for (const resourceType of ["image", "raw"] as const) {
+        try {
+          const result = await cloudinary.uploader.destroy(file.publicId, {
+            resource_type: resourceType,
+            invalidate: true,
+          });
+          if (result.result === "ok" || result.result === "not found") {
+            deleted = true;
+            break;
+          }
+        } catch {
+          // Try the next resource type.
+        }
+      }
+      if (deleted) return;
+      console.warn("[storage] Could not delete Cloudinary asset:", file.publicId);
       return;
     }
     if (file.url.startsWith("/api/files/")) {
       const fileName = file.url.replace("/api/files/", "").split("?")[0];
       if (!/^[a-zA-Z0-9._-]+$/.test(fileName)) return;
-      await unlink(path.join(localUploadDir(), fileName));
+      try {
+        await unlink(path.join(localUploadDir(), fileName));
+      } catch (error) {
+        // Already gone is fine (e.g. a retried delete).
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
     }
   } catch (error) {
     console.warn("[storage] Failed to delete file:", error);
