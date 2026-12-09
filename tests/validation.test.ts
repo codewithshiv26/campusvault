@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  avatarUrlSchema,
   changePasswordSchema,
   commentSchema,
   emailSchema,
+  isBlockedAvatarHost,
   loginSchema,
   passwordSchema,
+  profileUpdateSchema,
   ratingSchema,
   registerSchema,
   reportSchema,
@@ -289,6 +292,96 @@ describe("validateFile", () => {
     ).toBe(false);
     expect(
       validateFile({ fileName: "bad\0name.pdf", fileSize: 10 }).ok,
+    ).toBe(false);
+  });
+});
+
+describe("avatarUrlSchema", () => {
+  it("accepts a public https image URL", () => {
+    expect(
+      avatarUrlSchema.safeParse("https://res.cloudinary.com/demo/avatar.jpg").success,
+    ).toBe(true);
+  });
+
+  it("rejects non-https schemes", () => {
+    for (const url of [
+      "http://res.cloudinary.com/demo/avatar.jpg",
+      "ftp://res.cloudinary.com/demo/avatar.jpg",
+      "data:image/png;base64,AAAA",
+      "javascript:alert(1)",
+      "/uploads/avatar.png",
+    ]) {
+      expect(avatarUrlSchema.safeParse(url).success).toBe(false);
+    }
+  });
+
+  it("rejects malformed URLs", () => {
+    expect(avatarUrlSchema.safeParse("not a url").success).toBe(false);
+    expect(avatarUrlSchema.safeParse("https://").success).toBe(false);
+  });
+
+  it("rejects URLs carrying credentials", () => {
+    expect(
+      avatarUrlSchema.safeParse("https://user:pass@example.com/a.png").success,
+    ).toBe(false);
+  });
+
+  it("rejects loopback, private and internal hosts", () => {
+    for (const url of [
+      "https://localhost/a.png",
+      "https://app.localhost/a.png",
+      "https://127.0.0.1/a.png",
+      "https://10.0.0.5/a.png",
+      "https://192.168.1.10/a.png",
+      "https://172.16.4.4/a.png",
+      "https://169.254.169.254/latest/meta-data",
+      "https://[::1]/a.png",
+      "https://printer.local/a.png",
+      "https://db.internal/a.png",
+    ]) {
+      expect(avatarUrlSchema.safeParse(url).success).toBe(false);
+    }
+  });
+
+  it("allows public hosts that merely look similar to blocked ones", () => {
+    expect(avatarUrlSchema.safeParse("https://localhost.example.com/a.png").success).toBe(true);
+    expect(avatarUrlSchema.safeParse("https://11.0.0.1/a.png").success).toBe(true);
+    expect(avatarUrlSchema.safeParse("https://100.63.0.1/a.png").success).toBe(true);
+  });
+
+  it("blocks carrier-grade NAT addresses", () => {
+    expect(avatarUrlSchema.safeParse("https://100.64.0.1/a.png").success).toBe(false);
+    expect(avatarUrlSchema.safeParse("https://100.127.255.254/a.png").success).toBe(false);
+  });
+
+  it("rejects oversized URLs", () => {
+    expect(
+      avatarUrlSchema.safeParse(`https://example.com/${"a".repeat(600)}`).success,
+    ).toBe(false);
+  });
+});
+
+describe("isBlockedAvatarHost", () => {
+  it("flags private and internal hostnames", () => {
+    expect(isBlockedAvatarHost("127.0.0.1")).toBe(true);
+    expect(isBlockedAvatarHost("192.168.0.1")).toBe(true);
+    expect(isBlockedAvatarHost("169.254.169.254")).toBe(true);
+    expect(isBlockedAvatarHost("example.com")).toBe(false);
+  });
+});
+
+describe("profileUpdateSchema", () => {
+  it("treats a blank avatar URL as absent", () => {
+    const parsed = profileUpdateSchema.parse({ name: "Aarav Sharma", avatarUrl: "" });
+    expect(parsed.avatarUrl).toBeUndefined();
+  });
+
+  it("rejects an insecure avatar URL", () => {
+    expect(
+      profileUpdateSchema.safeParse({
+        name: "Aarav Sharma",
+        avatarUrl: "http://example.com/a.png",
+      }).success,
     ).toBe(false);
   });
 });

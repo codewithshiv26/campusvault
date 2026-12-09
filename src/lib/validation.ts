@@ -33,6 +33,108 @@ export const passwordSchema = z
   .regex(/\d/, "Password must contain a number");
 
 /* -------------------------------------------------------------------------- */
+/*                                  Avatars                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Hosts that must never be used for an avatar.
+ *
+ * Avatars are rendered from the browser as plain `<img>` sources, so the real
+ * risks are (a) mixed content over `http://` and (b) pointing at infrastructure
+ * that only the machine running the app can reach. Blocking loopback and
+ * private ranges keeps an avatar from probing the network of whoever views it.
+ */
+const BLOCKED_AVATAR_HOSTS = new Set([
+  "localhost",
+  "localhost.localdomain",
+  "[::1]",
+  "::1",
+]);
+
+const BLOCKED_AVATAR_HOST_SUFFIXES = [
+  ".localhost",
+  ".local",
+  ".internal",
+  ".localdomain",
+];
+
+function isPrivateIpv4(hostname: string): boolean {
+  const parts = hostname.split(".");
+  if (parts.length !== 4) return false;
+  const octets = parts.map((part) => Number(part));
+  if (octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255)) {
+    return false;
+  }
+  const [a, b] = octets;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  return false;
+}
+
+function isPrivateIpv6(hostname: string): boolean {
+  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (host === "::1" || host === "::") return true;
+  // Unique local (fc00::/7) and link local (fe80::/10) ranges.
+  if (/^f[cd][0-9a-f]{0,2}:/.test(host)) return true;
+  if (/^fe[89ab][0-9a-f]?:/.test(host)) return true;
+  // IPv4-mapped addresses such as ::ffff:127.0.0.1.
+  const mapped = host.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (mapped) return isPrivateIpv4(mapped[1]);
+  return false;
+}
+
+export function isBlockedAvatarHost(hostname: string): boolean {
+  const host = hostname.trim().toLowerCase();
+  if (!host) return true;
+  if (BLOCKED_AVATAR_HOSTS.has(host)) return true;
+  if (BLOCKED_AVATAR_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix))) {
+    return true;
+  }
+  if (isPrivateIpv4(host) || isPrivateIpv6(host)) return true;
+  return false;
+}
+
+export const avatarUrlSchema = z
+  .string()
+  .trim()
+  .max(500, "Avatar URL is too long")
+  .superRefine((value, ctx) => {
+    let parsed: URL;
+    try {
+      parsed = new URL(value);
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Enter a valid image URL",
+      });
+      return;
+    }
+    if (parsed.protocol !== "https:") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Avatar URL must start with https://",
+      });
+      return;
+    }
+    if (parsed.username || parsed.password) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Avatar URL must not contain credentials",
+      });
+      return;
+    }
+    if (isBlockedAvatarHost(parsed.hostname)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Avatar URL must point to a public host",
+      });
+    }
+  });
+
+/* -------------------------------------------------------------------------- */
 /*                                    Auth                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -70,15 +172,7 @@ export const profileUpdateSchema = z.object({
   ),
   avatarUrl: z.preprocess(
     (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
-    z
-      .string()
-      .trim()
-      .url("Enter a valid image URL")
-      .max(500)
-      .refine((value) => /^https?:\/\//i.test(value), {
-        message: "Avatar URL must start with http:// or https://",
-      })
-      .optional(),
+    avatarUrlSchema.optional(),
   ),
   collegeId: optionalId,
   branchId: optionalId,
