@@ -62,6 +62,10 @@ export async function POST(request: Request) {
           NOT: { id: session.sessionId },
         },
       }),
+      // Outstanding verification/reset links must not survive a password change.
+      prisma.verificationToken.deleteMany({
+        where: { userId: session.user.id },
+      }),
     ]);
 
     return ok({ success: true });
