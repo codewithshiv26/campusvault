@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { clientIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 function uniqueKey(label: string) {
   return `${label}:${Math.random().toString(36).slice(2)}`;
@@ -39,6 +39,26 @@ describe("rateLimit", () => {
     expect(rateLimit(key, 1, 25).ok).toBe(false);
     await new Promise((resolve) => setTimeout(resolve, 40));
     expect(rateLimit(key, 1, 25).ok).toBe(true);
+  });
+});
+
+describe("resetRateLimit", () => {
+  it("clears the counter for a key", () => {
+    const key = uniqueKey("clear");
+    expect(rateLimit(key, 1, 60_000).ok).toBe(true);
+    expect(rateLimit(key, 1, 60_000).ok).toBe(false);
+    resetRateLimit(key);
+    expect(rateLimit(key, 1, 60_000).ok).toBe(true);
+  });
+
+  it("leaves other keys alone", () => {
+    const a = uniqueKey("keep-a");
+    const b = uniqueKey("keep-b");
+    rateLimit(a, 1, 60_000);
+    rateLimit(b, 1, 60_000);
+    resetRateLimit(a);
+    expect(rateLimit(a, 1, 60_000).ok).toBe(true);
+    expect(rateLimit(b, 1, 60_000).ok).toBe(false);
   });
 });
 

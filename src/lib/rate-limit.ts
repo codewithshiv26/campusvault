@@ -45,6 +45,16 @@ export function pruneRateLimitBuckets(): void {
   }
 }
 
+/**
+ * Clears the counter for a key.
+ *
+ * Used when a request that was counted turns out to be legitimate, so the
+ * caller is not punished for it later on.
+ */
+export function resetRateLimit(key: string): void {
+  buckets.delete(key);
+}
+
 if (typeof setInterval !== "undefined") {
   const timer = setInterval(pruneRateLimitBuckets, 10 * 60 * 1000);
   if (typeof timer === "object" && "unref" in timer) timer.unref();
