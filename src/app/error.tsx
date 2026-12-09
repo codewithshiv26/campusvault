@@ -19,8 +19,14 @@ export default function ErrorPage({
         Something went wrong
       </h1>
       <p className="mt-2 max-w-md text-sm text-muted-foreground">
-        {error.message || "An unexpected error occurred. Please try again."}
+        An unexpected error occurred. Please try again — if it keeps happening,
+        contact support.
       </p>
+      {error.digest ? (
+        <p className="mt-2 font-mono text-xs text-muted-foreground/70">
+          Reference: {error.digest}
+        </p>
+      ) : null}
       <Button className="mt-6" onClick={reset}>
         Try again
       </Button>
