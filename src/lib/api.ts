@@ -80,6 +80,13 @@ export function handleError(error: unknown): NextResponse {
         "FOREIGN_KEY",
       );
     }
+    if (error.code === "P2034") {
+      return fail(
+        "The request conflicted with another change. Please try again.",
+        409,
+        "CONFLICT",
+      );
+    }
   }
   if (error instanceof SyntaxError) {
     return fail("Invalid request body.", 400, "INVALID_BODY");

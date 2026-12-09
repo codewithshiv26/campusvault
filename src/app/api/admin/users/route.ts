@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { apiAdmin, handleError, ok, readJson } from "@/lib/api";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
@@ -43,32 +44,53 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const target = await prisma.user.findUnique({
-      where: { id: input.id },
-      select: { role: true },
-    });
-    if (!target) {
-      throw new AppError("User not found.", 404, "NOT_FOUND");
-    }
-
     // Never leave the platform without an administrator.
-    if (target.role === "ADMIN" && input.role !== "ADMIN") {
-      const admins = await prisma.user.count({ where: { role: "ADMIN" } });
-      if (admins <= 1) {
+    //
+    // The check and the update have to happen in one serializable
+    // transaction: two admins who demote each other at the same time would
+    // both see "there is another admin" and together remove the last one.
+    try {
+      const user = await prisma.$transaction(
+        async (tx) => {
+          const current = await tx.user.findUnique({
+            where: { id: input.id },
+            select: { role: true },
+          });
+          if (!current) {
+            throw new AppError("User not found.", 404, "NOT_FOUND");
+          }
+          if (current.role === "ADMIN" && input.role !== "ADMIN") {
+            const admins = await tx.user.count({ where: { role: "ADMIN" } });
+            if (admins <= 1) {
+              throw new AppError(
+                "This is the only admin account. Promote another admin first.",
+                409,
+                "LAST_ADMIN",
+              );
+            }
+          }
+          return tx.user.update({
+            where: { id: input.id },
+            data: { role: input.role },
+            select: { id: true, name: true, role: true },
+          });
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      );
+      return ok({ user });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2034"
+      ) {
         throw new AppError(
-          "This is the only admin account. Promote another admin first.",
+          "Another admin changed a role at the same time. Please try again.",
           409,
-          "LAST_ADMIN",
+          "ROLE_CONFLICT",
         );
       }
+      throw error;
     }
-
-    const user = await prisma.user.update({
-      where: { id: input.id },
-      data: { role: input.role },
-      select: { id: true, name: true, role: true },
-    });
-    return ok({ user });
   } catch (error) {
     return handleError(error);
   }
