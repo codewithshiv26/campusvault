@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  changePasswordSchema,
   commentSchema,
   emailSchema,
   loginSchema,
@@ -55,6 +56,26 @@ describe("passwordSchema", () => {
     expect(passwordSchema.safeParse("short1").success).toBe(false);
     expect(passwordSchema.safeParse("onlyletters").success).toBe(false);
     expect(passwordSchema.safeParse("12345678").success).toBe(false);
+  });
+});
+
+describe("changePasswordSchema", () => {
+  it("requires both fields and a valid new password", () => {
+    expect(
+      changePasswordSchema.parse({
+        currentPassword: "old-password",
+        newPassword: "NewPassword@123",
+      }).newPassword,
+    ).toBe("NewPassword@123");
+    expect(
+      changePasswordSchema.safeParse({
+        currentPassword: "old-password",
+        newPassword: "short",
+      }).success,
+    ).toBe(false);
+    expect(
+      changePasswordSchema.safeParse({ currentPassword: "old-password" }).success,
+    ).toBe(false);
   });
 });
 
@@ -143,6 +164,15 @@ describe("resourceQuerySchema", () => {
 
   it("rejects page zero", () => {
     expect(resourceQuerySchema.safeParse({ page: "0" }).success).toBe(false);
+  });
+
+  it("accepts an uploader id filter", () => {
+    expect(resourceQuerySchema.parse({ uploader: "user_123" }).uploader).toBe(
+      "user_123",
+    );
+    expect(
+      resourceQuerySchema.safeParse({ uploader: "x".repeat(51) }).success,
+    ).toBe(false);
   });
 });
 
