@@ -60,13 +60,40 @@ if (typeof setInterval !== "undefined") {
   if (typeof timer === "object" && "unref" in timer) timer.unref();
 }
 
+/**
+ * The address of the client that sent the request.
+ *
+ * `X-Forwarded-For` is a list that every proxy adds its address to. The
+ * address that the closest proxy saw is the last one in the list, so the
+ * rightmost value is used: the first one can be anything the client sent
+ * and would let a caller rotate the address to escape the limit.
+ *
+ * Vercel replaces the header with the real client address and also sets
+ * `X-Vercel-Forwarded-For`, which is used when it is there.
+ */
+export function clientIpFromHeaders(headers: {
+  get(name: string): string | null;
+}): string {
+  const vercel = headers
+    .get("x-vercel-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+  if (vercel) return vercel;
+
+  const forwarded = headers.get("x-forwarded-for");
+  if (forwarded) {
+    const parts = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+
+  return headers.get("x-real-ip")?.trim() || "unknown";
+}
+
 export function clientIp(request: Request): string {
-  const headers = request.headers;
-  return (
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    headers.get("x-real-ip") ||
-    "unknown"
-  );
+  return clientIpFromHeaders(request.headers);
 }
 
 export function rateLimitKey(request: Request, scope: string): string {

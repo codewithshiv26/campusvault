@@ -63,11 +63,34 @@ describe("resetRateLimit", () => {
 });
 
 describe("clientIp", () => {
-  it("prefers the first forwarded address", () => {
+  it("uses the address the closest proxy saw", () => {
     const request = new Request("http://localhost", {
       headers: { "x-forwarded-for": "203.0.113.7, 10.0.0.1" },
     });
+    expect(clientIp(request)).toBe("10.0.0.1");
+  });
+
+  it("ignores an address the client made up", () => {
+    const request = new Request("http://localhost", {
+      headers: { "x-forwarded-for": "203.0.113.7" },
+    });
     expect(clientIp(request)).toBe("203.0.113.7");
+
+    // A proxy that appends the real address makes the fake one irrelevant.
+    const behindProxy = new Request("http://localhost", {
+      headers: { "x-forwarded-for": "203.0.113.7, 198.51.100.9" },
+    });
+    expect(clientIp(behindProxy)).toBe("198.51.100.9");
+  });
+
+  it("prefers the header Vercel sets", () => {
+    const request = new Request("http://localhost", {
+      headers: {
+        "x-forwarded-for": "203.0.113.7",
+        "x-vercel-forwarded-for": "198.51.100.4",
+      },
+    });
+    expect(clientIp(request)).toBe("198.51.100.4");
   });
 
   it("falls back to x-real-ip and then unknown", () => {

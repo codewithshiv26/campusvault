@@ -6,6 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cache } from "react";
 import type { Role } from "@prisma/client";
 import { prisma } from "./prisma";
+import { clientIpFromHeaders } from "./rate-limit";
 
 export const SESSION_COOKIE = "cv_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
@@ -149,8 +150,6 @@ export async function requestMeta() {
   const headerStore = await headers();
   return {
     userAgent: headerStore.get("user-agent"),
-    ip:
-      headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      headerStore.get("x-real-ip"),
+    ip: clientIpFromHeaders(headerStore),
   };
 }

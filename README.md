@@ -201,6 +201,7 @@ For a plain VM: build the image, supply the same env vars, run migrations separa
 - Avatar URLs must be `https://` and point at a public host: loopback, private, link-local and internal names are rejected so a profile picture cannot be used to probe the network of whoever views it.
 - **Rate limiting is in-memory.** It works per process but is not shared across serverless instances. For multi-instance production, replace `src/lib/rate-limit.ts` with Upstash Redis or a similar store.
 - Sign-in attempts are limited per client address **and** per account, so a password cannot be guessed by rotating the `X-Forwarded-For` header. The per-account budget is cleared again after a successful sign-in.
+- The client address is read from the rightmost entry of `X-Forwarded-For` (the address the closest proxy saw) or from `X-Vercel-Forwarded-For`, so a client cannot escape a limit by sending a made-up header. Run the app behind a proxy that appends or overwrites the header.
 - Without SMTP, development auto-verifies new accounts; production refuses sign-ups instead of silently skipping verification. Configure SMTP before exposing the app publicly.
 - Email verification and reset links are single-use tokens stored hashed in the DB with short expiry.
 - `local` storage writes to disk and is refused when `NODE_ENV=production`; Vercel deployments must use Cloudinary because the filesystem is ephemeral.
