@@ -6,7 +6,7 @@ import { ResourceForm } from "@/components/resource-form";
 import { requireUser } from "@/lib/auth";
 import { canManageResource, getResourceDetail } from "@/lib/resources";
 import { getTaxonomy } from "@/lib/taxonomy";
-import { DEFAULT_MAX_UPLOAD_MB } from "@/lib/constants";
+import { maxUploadMb } from "@/lib/constants";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -22,9 +22,6 @@ export default async function EditResourcePage({ params }: Context) {
   }
 
   const taxonomy = await getTaxonomy();
-  const maxUploadMb =
-    Number(process.env.MAX_UPLOAD_MB ?? DEFAULT_MAX_UPLOAD_MB) ||
-    DEFAULT_MAX_UPLOAD_MB;
 
   return (
     <div className="container max-w-6xl py-8">
@@ -48,7 +45,7 @@ export default async function EditResourcePage({ params }: Context) {
         <ResourceForm
           mode="edit"
           taxonomy={taxonomy}
-          maxUploadMb={maxUploadMb}
+          maxUploadMb={maxUploadMb()}
           initial={{
             id: resource.id,
             title: resource.title,

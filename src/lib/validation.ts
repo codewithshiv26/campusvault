@@ -1,10 +1,10 @@
 import { z } from "zod";
 import {
-  DEFAULT_MAX_UPLOAD_MB,
   MIME_BY_EXTENSION,
   REPORT_REASON_VALUES,
   RESOURCE_TYPE_VALUES,
   SORT_VALUES,
+  maxUploadMb,
 } from "./constants";
 
 /* -------------------------------------------------------------------------- */
@@ -320,9 +320,7 @@ export const ALLOWED_FILE_EXTENSIONS = [
 export type AllowedExtension = (typeof ALLOWED_FILE_EXTENSIONS)[number];
 
 export function maxUploadBytes(): number {
-  const mb = Number(process.env.MAX_UPLOAD_MB ?? DEFAULT_MAX_UPLOAD_MB);
-  const safe = Number.isFinite(mb) && mb > 0 ? mb : DEFAULT_MAX_UPLOAD_MB;
-  return Math.min(safe, 100) * 1024 * 1024;
+  return maxUploadMb() * 1024 * 1024;
 }
 
 export function extensionOf(fileName: string): string {

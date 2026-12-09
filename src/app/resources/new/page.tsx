@@ -4,16 +4,13 @@ import { ChevronLeft } from "lucide-react";
 import { ResourceForm } from "@/components/resource-form";
 import { requireUser } from "@/lib/auth";
 import { getTaxonomy } from "@/lib/taxonomy";
-import { DEFAULT_MAX_UPLOAD_MB } from "@/lib/constants";
+import { maxUploadMb } from "@/lib/constants";
 
 export const metadata: Metadata = { title: "Upload a resource" };
 
 export default async function NewResourcePage() {
   await requireUser("/resources/new");
   const taxonomy = await getTaxonomy();
-  const maxUploadMb =
-    Number(process.env.MAX_UPLOAD_MB ?? DEFAULT_MAX_UPLOAD_MB) ||
-    DEFAULT_MAX_UPLOAD_MB;
 
   return (
     <div className="container max-w-6xl py-8">
@@ -38,7 +35,7 @@ export default async function NewResourcePage() {
         <ResourceForm
           mode="create"
           taxonomy={taxonomy}
-          maxUploadMb={maxUploadMb}
+          maxUploadMb={maxUploadMb()}
         />
       </div>
     </div>

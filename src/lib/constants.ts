@@ -72,6 +72,23 @@ export const PAGE_SIZE = 12;
 
 export const DEFAULT_MAX_UPLOAD_MB = 25;
 
+/**
+ * The upload limit in megabytes.
+ *
+ * The browser and the server must agree on this number, otherwise the form
+ * either accepts a file the API rejects or rejects one the API would take.
+ * Invalid values fall back to the default and the result is capped, so a
+ * misconfigured environment can never disable the limit.
+ */
+export function maxUploadMb(): number {
+  const configured = Number(process.env.MAX_UPLOAD_MB ?? DEFAULT_MAX_UPLOAD_MB);
+  const safe =
+    Number.isFinite(configured) && configured > 0
+      ? configured
+      : DEFAULT_MAX_UPLOAD_MB;
+  return Math.min(safe, 100);
+}
+
 export const ALLOWED_EXTENSIONS = [
   "pdf",
   "doc",
