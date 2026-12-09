@@ -155,19 +155,34 @@ export function canManageResource(
   return resource.uploaderId === viewer.id || isStaff(viewer.role);
 }
 
+/**
+ * Tags that are actually trending, counting only resources visitors can see.
+ *
+ * Pending and rejected uploads must not inflate a tag: the number shown next
+ * to a tag has to match what the tag filter returns, otherwise the browse
+ * page advertises resources that are not there. Prisma cannot order by a
+ * filtered relation count, so the ranking is done in SQL.
+ */
 export async function getTrendingTags(limit = 12) {
-  const tags = await prisma.tag.findMany({
-    take: limit,
-    include: { _count: { select: { resources: true } } },
-    orderBy: { resources: { _count: "desc" } },
-  });
-  return tags
-    .filter((tag) => tag._count.resources > 0)
-    .map((tag) => ({
-      name: tag.name,
-      slug: tag.slug,
-      count: tag._count.resources,
-    }));
+  const take = Math.max(1, Math.min(Math.trunc(limit), 50));
+  const rows = await prisma.$queryRaw<
+    { name: string; slug: string; count: number }[]
+  >(Prisma.sql`
+    SELECT t.name, t.slug, COUNT(*)::int AS count
+    FROM "Tag" t
+    JOIN "ResourceTag" rt ON rt."tagId" = t.id
+    JOIN "Resource" r ON r.id = rt."resourceId"
+    WHERE r.status = 'APPROVED'
+    GROUP BY t.id, t.name, t.slug
+    ORDER BY count DESC, t.name ASC
+    LIMIT ${take}
+  `);
+
+  return rows.map((row) => ({
+    name: row.name,
+    slug: row.slug,
+    count: row.count,
+  }));
 }
 
 export async function getPlatformStats() {
