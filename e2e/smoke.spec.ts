@@ -114,7 +114,12 @@ test.describe("CampusVault smoke", () => {
     await expect(page.getByText(marker).first()).toBeVisible();
 
     // --- Download ----------------------------------------------------------
-    const downloadPromise = page.waitForEvent("download", { timeout: 30_000 });
+    // Headless Chromium may also emit a download event for the inline PDF
+    // preview iframe, so wait specifically for the resource's own download.
+    const downloadPromise = page.waitForEvent("download", {
+      timeout: 30_000,
+      predicate: (download) => download.suggestedFilename().includes(marker),
+    });
     await page.getByRole("button", { name: "Download" }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toContain(marker);
