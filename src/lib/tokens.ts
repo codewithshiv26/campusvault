@@ -47,15 +47,16 @@ export async function consumeToken(
   if (!record) return null;
   if (!record.identifier.startsWith(`${purpose}:`)) return null;
   if (identifier && record.identifier !== identifier) return null;
-  if (record.expires.getTime() <= Date.now()) {
-    await prisma.verificationToken
-      .delete({ where: { id: record.id } })
-      .catch(() => undefined);
-    return null;
-  }
-  await prisma.verificationToken
-    .delete({ where: { id: record.id } })
-    .catch(() => undefined);
+
+  // Delete the token atomically and only proceed when this request was the one
+  // that removed it. That keeps a link single-use even when two requests
+  // arrive with the same token at the same time.
+  const deleted = await prisma.verificationToken.deleteMany({
+    where: { id: record.id },
+  });
+  if (deleted.count === 0) return null;
+
+  if (record.expires.getTime() <= Date.now()) return null;
   return record;
 }
 
