@@ -16,14 +16,12 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get("cv_session")?.value;
   const key = secret();
 
-  let role: string | null = null;
   let signedIn = false;
 
   if (token && key) {
     try {
-      const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
+      await jwtVerify(token, key, { algorithms: ["HS256"] });
       signedIn = true;
-      role = typeof payload.role === "string" ? payload.role : null;
     } catch {
       signedIn = false;
     }
@@ -38,15 +36,6 @@ export async function middleware(request: NextRequest) {
     const url = new URL("/login", request.url);
     url.searchParams.set("next", `${pathname}${search}`);
     return NextResponse.redirect(url);
-  }
-
-  if (
-    (pathname === "/admin" || pathname.startsWith("/admin/")) &&
-    signedIn &&
-    role !== "ADMIN" &&
-    role !== "MODERATOR"
-  ) {
-    return NextResponse.redirect(new URL("/", request.url));
   }
 
   if (AUTH_PAGES.includes(pathname) && signedIn) {
