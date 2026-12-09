@@ -2,7 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
 import { createSession, requestMeta } from "@/lib/session";
 import { loginSchema } from "@/lib/validation";
-import { mailConfigured } from "@/lib/mail";
 import { AppError } from "@/lib/errors";
 import { handleError, ok, readJson } from "@/lib/api";
 import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
@@ -37,7 +36,9 @@ export async function POST(request: Request) {
       throw new AppError("Invalid email or password.", 401, "INVALID_CREDENTIALS");
     }
 
-    if (!user.emailVerified && mailConfigured()) {
+    // Email ownership is always required. Development auto-verifies accounts,
+    // so this only affects accounts that were created with SMTP enabled.
+    if (!user.emailVerified) {
       throw new AppError(
         "Please verify your email before signing in. Check your inbox for the link.",
         403,

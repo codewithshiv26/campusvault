@@ -68,8 +68,18 @@ export async function POST(request: Request) {
       }
     }
 
-    // Without SMTP configured (local dev), auto-verify so the flow is testable.
-    const autoVerify = !mailConfigured();
+    // In local development without SMTP, auto-verify so the flow is testable.
+    // In production we must never auto-verify: that would let anyone claim an
+    // email address they do not own. Refuse sign-ups until mail is configured.
+    const autoVerify =
+      !mailConfigured() && process.env.NODE_ENV !== "production";
+    if (!mailConfigured() && process.env.NODE_ENV === "production") {
+      throw new AppError(
+        "Sign-ups are temporarily unavailable because email delivery is not configured. Please contact the site administrator.",
+        503,
+        "MAIL_NOT_CONFIGURED",
+      );
+    }
     const passwordHash = await hashPassword(input.password);
 
     const user = await prisma.user.create({
