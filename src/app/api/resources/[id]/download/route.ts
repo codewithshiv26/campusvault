@@ -39,6 +39,32 @@ export async function POST(request: Request, { params }: Context) {
     if (!resource) {
       throw new AppError("Resource not found.", 404, "NOT_FOUND");
     }
+
+    // A specific historical version can be downloaded through the same
+    // endpoint so every download is authorized and counted.
+    let versionId: string | undefined;
+    try {
+      const body = (await request.json()) as { versionId?: unknown };
+      if (typeof body?.versionId === "string" && body.versionId) {
+        versionId = body.versionId;
+      }
+    } catch {
+      // No or invalid body: download the current file.
+    }
+
+    let fileUrl = resource.fileUrl;
+    let fileName = resource.fileName;
+    if (versionId) {
+      const version = await prisma.resourceVersion.findUnique({
+        where: { id: versionId },
+        select: { resourceId: true, fileUrl: true, fileName: true },
+      });
+      if (!version || version.resourceId !== resource.id) {
+        throw new AppError("Version not found.", 404, "NOT_FOUND");
+      }
+      fileUrl = version.fileUrl;
+      fileName = version.fileName;
+    }
     const allowed =
       resource.status === "APPROVED" ||
       resource.uploaderId === session.user.id ||
@@ -62,8 +88,8 @@ export async function POST(request: Request, { params }: Context) {
     ]);
 
     return ok({
-      url: downloadUrl(resource.fileUrl, resource.fileName),
-      fileName: resource.fileName,
+      url: downloadUrl(fileUrl, fileName),
+      fileName,
     });
   } catch (error) {
     return handleError(error);

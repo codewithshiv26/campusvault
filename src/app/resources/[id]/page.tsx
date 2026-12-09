@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ResourceActions } from "@/components/resource-actions";
 import { ResourceComments } from "@/components/resource-comments";
+import { VersionDownload } from "@/components/version-download";
 import { ResourceTypeBadge } from "@/components/resource-badge";
 import { Stars } from "@/components/stars";
 import {
@@ -275,14 +276,10 @@ export default async function ResourceDetailPage({ params }: Context) {
                       {formatBytes(version.fileSize)}
                     </p>
                   </div>
-                  <a
-                    href={version.fileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-accent"
-                  >
-                    <Download className="h-3.5 w-3.5" /> Download
-                  </a>
+                  <VersionDownload
+                    resourceId={resource.id}
+                    versionId={version.id}
+                  />
                 </li>
               ))}
             </ol>
