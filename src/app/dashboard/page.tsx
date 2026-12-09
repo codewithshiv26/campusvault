@@ -40,7 +40,7 @@ export default async function DashboardPage() {
     }),
     prisma.resource.count({ where: { uploaderId: userId } }),
     prisma.bookmark.findMany({
-      where: { userId },
+      where: { userId, resource: { status: "APPROVED" } },
       orderBy: { createdAt: "desc" },
       take: 6,
       include: { resource: { include: resourceCardInclude } },
@@ -60,7 +60,9 @@ export default async function DashboardPage() {
       _sum: { downloads: true },
       _avg: { ratingAvg: true },
     }),
-    prisma.bookmark.count({ where: { userId } }),
+    prisma.bookmark.count({
+      where: { userId, resource: { status: "APPROVED" } },
+    }),
     prisma.comment.count({ where: { userId, deletedAt: null } }),
   ]);
 
