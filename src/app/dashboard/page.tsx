@@ -23,38 +23,46 @@ export default async function DashboardPage() {
   const session = await requireUser("/dashboard");
   const userId = session.user.id;
 
-  const [uploads, bookmarks, downloads, aggregate, bookmarkCount, commentCount] =
-    await Promise.all([
-      prisma.resource.findMany({
-        where: { uploaderId: userId },
-        orderBy: { createdAt: "desc" },
-        take: 12,
-        include: resourceCardInclude,
-      }),
-      prisma.bookmark.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        take: 6,
-        include: { resource: { include: resourceCardInclude } },
-      }),
-      prisma.download.findMany({
-        where: { userId },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-        include: {
-          resource: {
-            select: { id: true, title: true, fileName: true, createdAt: true },
-          },
+  const [
+    uploads,
+    uploadCount,
+    bookmarks,
+    downloads,
+    aggregate,
+    bookmarkCount,
+    commentCount,
+  ] = await Promise.all([
+    prisma.resource.findMany({
+      where: { uploaderId: userId },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+      include: resourceCardInclude,
+    }),
+    prisma.resource.count({ where: { uploaderId: userId } }),
+    prisma.bookmark.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 6,
+      include: { resource: { include: resourceCardInclude } },
+    }),
+    prisma.download.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+      include: {
+        resource: {
+          select: { id: true, title: true, fileName: true, createdAt: true },
         },
-      }),
-      prisma.resource.aggregate({
-        where: { uploaderId: userId },
-        _sum: { downloads: true },
-        _avg: { ratingAvg: true },
-      }),
-      prisma.bookmark.count({ where: { userId } }),
-      prisma.comment.count({ where: { userId, deletedAt: null } }),
-    ]);
+      },
+    }),
+    prisma.resource.aggregate({
+      where: { uploaderId: userId },
+      _sum: { downloads: true },
+      _avg: { ratingAvg: true },
+    }),
+    prisma.bookmark.count({ where: { userId } }),
+    prisma.comment.count({ where: { userId, deletedAt: null } }),
+  ]);
 
   const totalDownloads = aggregate._sum.downloads ?? 0;
   const averageRating = aggregate._avg.ratingAvg ?? 0;
@@ -94,7 +102,7 @@ export default async function DashboardPage() {
       ) : null}
 
       <DashboardStats
-        uploads={uploads.length}
+        uploads={uploadCount}
         downloads={totalDownloads}
         bookmarks={bookmarkCount}
         rating={averageRating}
@@ -109,6 +117,9 @@ export default async function DashboardPage() {
             </h2>
             <p className="text-sm text-muted-foreground">
               Edit metadata, replace files or delete your resources.
+              {uploadCount > uploads.length
+                ? ` Showing the ${uploads.length} most recent of ${uploadCount}.`
+                : ""}
             </p>
           </div>
         </div>
