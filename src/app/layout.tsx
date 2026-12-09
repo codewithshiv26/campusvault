@@ -5,6 +5,11 @@ import { SiteFooter } from "@/components/site-footer";
 import { getSession } from "@/lib/session";
 import "./globals.css";
 
+// The header renders the signed-in user on every page and almost every page
+// reads the database. Rendering dynamically is both correct and required so
+// `next build` never depends on a reachable production database.
+export const dynamic = "force-dynamic";
+
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {

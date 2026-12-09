@@ -24,11 +24,13 @@ import { cn } from "@/lib/utils";
 const numberFormat = new Intl.NumberFormat("en-IN");
 
 export default async function HomePage() {
-  const [stats, recent, tags, session] = await Promise.all([
+  // Resolve the session first: it is a dynamic API and marks the route as
+  // dynamic before any database query is issued (important during builds).
+  const session = await getSession();
+  const [stats, recent, tags] = await Promise.all([
     getPlatformStats(),
     listResources({ page: 1, perPage: 6, sort: "newest" }, null),
     getTrendingTags(6),
-    getSession(),
   ]);
 
   return (

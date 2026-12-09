@@ -96,12 +96,12 @@ export async function destroySession(): Promise<void> {
 
 export const getSession = cache(
   async (): Promise<{ user: SessionUser; sessionId: string } | null> => {
-    let token: string | undefined;
-    try {
-      token = (await cookies()).get(SESSION_COOKIE)?.value;
-    } catch {
-      return null;
-    }
+    // IMPORTANT: `cookies()` must be called outside a try/catch. Next.js uses a
+    // special thrown error to detect dynamic APIs during static prerendering;
+    // swallowing it makes DB-backed pages look static and breaks `next build`
+    // when the database is unavailable. Let it propagate.
+    const cookieStore = await cookies();
+    const token = cookieStore.get(SESSION_COOKIE)?.value;
     if (!token) return null;
 
     try {
