@@ -59,7 +59,7 @@ export async function apiAdmin() {
 
 export function handleError(error: unknown): NextResponse {
   if (error instanceof AppError) {
-    return fail(error.message, error.status, error.code);
+    return fail(error.message, error.status, error.code, error.details);
   }
   if (error instanceof ZodError) {
     return fail("Some fields need fixing.", 422, "VALIDATION", {
