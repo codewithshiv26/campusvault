@@ -13,7 +13,9 @@ export const resourceCardInclude = {
   semester: { select: { id: true, number: true, label: true } },
   subject: { select: { id: true, name: true, code: true } },
   tags: { include: { tag: { select: { name: true, slug: true } } } },
-  _count: { select: { comments: true, likes: true } },
+  _count: {
+    select: { comments: { where: { deletedAt: null } }, likes: true },
+  },
 } satisfies Prisma.ResourceInclude;
 
 export const resourceDetailInclude = {
@@ -45,7 +47,14 @@ export const resourceDetailInclude = {
       },
     },
   },
-  _count: { select: { comments: true, downloadsLog: true, bookmarks: true, likes: true } },
+  _count: {
+    select: {
+      comments: { where: { deletedAt: null } },
+      downloadsLog: true,
+      bookmarks: true,
+      likes: true,
+    },
+  },
 } satisfies Prisma.ResourceInclude;
 
 export type Viewer = { id: string; role: Role } | null;
