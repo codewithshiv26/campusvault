@@ -124,28 +124,40 @@ export async function parseResourcePayload(
   if (!isAllowedCloudinaryUrl(meta.url)) {
     throw new AppError("The file URL is not from this app's storage.", 400, "INVALID_FILE_URL");
   }
-  if (meta.publicId && !meta.publicId.startsWith(uploadFolder())) {
+  if (meta.thumbnailUrl && !isAllowedCloudinaryUrl(meta.thumbnailUrl)) {
+    throw new AppError(
+      "The thumbnail URL is not from this app's storage.",
+      400,
+      "INVALID_THUMBNAIL_URL",
+    );
+  }
+  if (!meta.publicId) {
+    throw new AppError(
+      "The uploaded file is missing its storage reference. Please upload again.",
+      400,
+      "MISSING_STORAGE_ID",
+    );
+  }
+  if (!meta.publicId.startsWith(uploadFolder())) {
     throw new AppError("The file is stored outside the allowed folder.", 400, "INVALID_FILE_PATH");
   }
 
   let actualSize = meta.fileSize;
-  if (meta.publicId) {
-    const asset = await verifyCloudinaryAsset(meta.publicId);
-    if (!asset) {
-      throw new AppError(
-        "We could not verify the uploaded file with storage. Please try again.",
-        400,
-        "UPLOAD_UNVERIFIED",
-      );
-    }
-    actualSize = asset.bytes;
-    if (
-      asset.format &&
-      !["jpg", "jpeg"].includes(asset.format.toLowerCase()) &&
-      asset.format.toLowerCase() !== meta.fileName.split(".").pop()?.toLowerCase()
-    ) {
-      throw new AppError("Uploaded file format does not match its name.", 400, "FORMAT_MISMATCH");
-    }
+  const asset = await verifyCloudinaryAsset(meta.publicId);
+  if (!asset) {
+    throw new AppError(
+      "We could not verify the uploaded file with storage. Please try again.",
+      400,
+      "UPLOAD_UNVERIFIED",
+    );
+  }
+  actualSize = asset.bytes;
+  if (
+    asset.format &&
+    !["jpg", "jpeg"].includes(asset.format.toLowerCase()) &&
+    asset.format.toLowerCase() !== meta.fileName.split(".").pop()?.toLowerCase()
+  ) {
+    throw new AppError("Uploaded file format does not match its name.", 400, "FORMAT_MISMATCH");
   }
 
   const check = validateFile({
