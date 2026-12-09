@@ -218,6 +218,37 @@ export async function updateResourceRecord(options: {
   });
 }
 
+type ResourceFiles = {
+  fileUrl: string;
+  filePublicId: string | null;
+  versions: { fileUrl: string; filePublicId: string | null }[];
+};
+
+/**
+ * Remove the stored files of one or more resources.
+ *
+ * The current file is usually also the file of the latest version, so every
+ * file is only deleted once.
+ */
+async function removeStoredFiles(resources: ResourceFiles[]) {
+  const seen = new Set<string>();
+  const files = resources
+    .flatMap((resource) => [
+      { url: resource.fileUrl, publicId: resource.filePublicId },
+      ...resource.versions.map((version) => ({
+        url: version.fileUrl,
+        publicId: version.filePublicId,
+      })),
+    ])
+    .filter((file) => {
+      const key = file.publicId ?? file.url;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  await Promise.all(files.map((file) => deleteStoredFile(file)));
+}
+
 export async function deleteResourceRecord(resourceId: string) {
   const resource = await prisma.resource.findUnique({
     where: { id: resourceId },
@@ -229,19 +260,45 @@ export async function deleteResourceRecord(resourceId: string) {
 
   await prisma.resource.delete({ where: { id: resourceId } });
 
-  const seen = new Set<string>();
-  const files = [
-    { url: resource.fileUrl, publicId: resource.filePublicId },
-    ...resource.versions.map((version) => ({
-      url: version.fileUrl,
-      publicId: version.filePublicId,
-    })),
-  ].filter((file) => {
-    // The current file is also the latest version's file; delete it once.
-    const key = file.publicId ?? file.url;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
+  await removeStoredFiles([resource]);
+}
+
+export type TaxonomyEntity = "college" | "branch" | "semester" | "subject";
+
+/**
+ * Delete a taxonomy entry.
+ *
+ * The resources that belong to it are removed by the database through a
+ * cascade, so their files have to be collected before the delete and
+ * removed afterwards. Otherwise the files would stay in the storage
+ * forever, without a record that points to them.
+ */
+export async function deleteTaxonomyRecord(entity: TaxonomyEntity, id: string) {
+  const where = {
+    college: { collegeId: id },
+    branch: { branchId: id },
+    semester: { semesterId: id },
+    subject: { subjectId: id },
+  }[entity];
+
+  const resources = await prisma.resource.findMany({
+    where,
+    select: {
+      fileUrl: true,
+      filePublicId: true,
+      versions: { select: { fileUrl: true, filePublicId: true } },
+    },
   });
-  await Promise.all(files.map((file) => deleteStoredFile(file)));
+
+  if (entity === "college") {
+    await prisma.college.delete({ where: { id } });
+  } else if (entity === "branch") {
+    await prisma.branch.delete({ where: { id } });
+  } else if (entity === "semester") {
+    await prisma.semester.delete({ where: { id } });
+  } else {
+    await prisma.subject.delete({ where: { id } });
+  }
+
+  await removeStoredFiles(resources);
 }

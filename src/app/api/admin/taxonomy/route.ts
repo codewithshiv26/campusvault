@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getTaxonomy } from "@/lib/taxonomy";
 import { taxonomySchema } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
+import { deleteTaxonomyRecord } from "@/lib/resource-service";
 
 const deleteSchema = z.object({
   entity: z.enum(["college", "branch", "semester", "subject"]),
@@ -115,15 +116,9 @@ export async function DELETE(request: Request) {
       id: params.get("id") ?? undefined,
     });
 
-    if (input.entity === "college") {
-      await prisma.college.delete({ where: { id: input.id } });
-    } else if (input.entity === "branch") {
-      await prisma.branch.delete({ where: { id: input.id } });
-    } else if (input.entity === "semester") {
-      await prisma.semester.delete({ where: { id: input.id } });
-    } else {
-      await prisma.subject.delete({ where: { id: input.id } });
-    }
+    // The resources below the entry are removed by the database, so their
+    // files have to be removed as well.
+    await deleteTaxonomyRecord(input.entity, input.id);
 
     return ok({ success: true });
   } catch (error) {
