@@ -27,6 +27,7 @@ type Current = {
   year?: string;
   tag?: string;
   sort?: string;
+  uploader?: string;
 };
 
 export function ResourceFilters({
@@ -64,7 +65,8 @@ export function ResourceFilters({
       current.subject ||
       current.type ||
       current.year ||
-      current.tag,
+      current.tag ||
+      current.uploader,
   );
 
   return (
@@ -229,6 +231,9 @@ export function ResourceFilters({
 
         {current.tag ? (
           <input type="hidden" name="tag" value={current.tag} />
+        ) : null}
+        {current.uploader ? (
+          <input type="hidden" name="uploader" value={current.uploader} />
         ) : null}
 
         <Button type="submit" className="w-full">
