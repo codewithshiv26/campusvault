@@ -19,6 +19,19 @@ export async function POST(request: Request) {
     }
 
     const input = await readJson(request, forgotPasswordSchema);
+
+    // A per-address limit stops an attacker rotating IPs to mail-bomb someone.
+    const emailLimit = rateLimit(
+      `forgot-password:${input.email}`,
+      3,
+      15 * 60 * 1000,
+    );
+    if (!emailLimit.ok) {
+      return ok({
+        message: "If an account exists, a reset link has been sent.",
+      });
+    }
+
     const user = await prisma.user.findUnique({
       where: { email: input.email },
       select: { id: true, email: true },
