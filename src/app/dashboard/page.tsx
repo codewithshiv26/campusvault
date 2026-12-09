@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { resourceCardInclude } from "@/lib/resources";
 import { requireUser } from "@/lib/auth";
 import { DashboardStats } from "@/components/dashboard-stats";
+import { ResendVerification } from "@/components/resend-verification";
 import { ResourceCard } from "@/components/resource-card";
 import { Badge, EmptyState, buttonVariants } from "@/components/ui";
 import { RESOURCE_TYPE_LABELS } from "@/lib/constants";
@@ -88,6 +89,7 @@ export default async function DashboardPage() {
             Check your inbox for the verification link. Some features are
             limited until then.
           </p>
+          <ResendVerification email={session.user.email} />
         </div>
       ) : null}
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MailCheck, MailWarning } from "lucide-react";
 import { AuthCard, AuthError, AuthNotice } from "@/components/auth-card";
+import { ResendVerification } from "@/components/resend-verification";
 
 export const metadata: Metadata = { title: "Verify your email" };
 
@@ -41,8 +42,8 @@ export default async function VerifyEmailPage({
       </div>
       {failed ? (
         <AuthError>
-          Request a new link by signing in — your account will be prompted to
-          verify again.
+          The link may have expired. Enter your email below to request a fresh
+          one.
         </AuthError>
       ) : (
         <AuthNotice>
@@ -50,6 +51,7 @@ export default async function VerifyEmailPage({
           automatically and the link is printed in the server terminal.
         </AuthNotice>
       )}
+      <ResendVerification />
       <div className="flex justify-center gap-3 text-sm">
         <Link href="/login" className="font-medium hover:underline">
           Go to sign in
