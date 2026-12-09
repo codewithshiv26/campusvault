@@ -35,14 +35,13 @@ export default async function ProfilePage({ params }: Context) {
         college: { select: { name: true } },
         branch: { select: { name: true, code: true } },
         semester: { select: { number: true } },
-        _count: { select: { uploadedResources: true } },
       },
     }),
     getSession(),
   ]);
   if (!user) notFound();
 
-  const [resources, aggregate] = await Promise.all([
+  const [resources, aggregate, uploadCount] = await Promise.all([
     prisma.resource.findMany({
       where: { uploaderId: user.id, status: "APPROVED" },
       orderBy: { createdAt: "desc" },
@@ -53,6 +52,10 @@ export default async function ProfilePage({ params }: Context) {
       where: { uploaderId: user.id, status: "APPROVED" },
       _sum: { downloads: true },
       _avg: { ratingAvg: true },
+    }),
+    // Only approved uploads are public, so only those may be counted.
+    prisma.resource.count({
+      where: { uploaderId: user.id, status: "APPROVED" },
     }),
   ]);
 
@@ -119,9 +122,7 @@ export default async function ProfilePage({ params }: Context) {
         <dl className="grid grid-cols-3 gap-4 text-center sm:gap-6">
           <div>
             <dt className="text-xs text-muted-foreground">Uploads</dt>
-            <dd className="text-xl font-bold tabular-nums">
-              {user._count.uploadedResources}
-            </dd>
+            <dd className="text-xl font-bold tabular-nums">{uploadCount}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted-foreground">Downloads</dt>
@@ -154,7 +155,7 @@ export default async function ProfilePage({ params }: Context) {
             <Link href="/resources/new" className={buttonVariants({ size: "sm" })}>
               <Upload className="h-4 w-4" /> Upload
             </Link>
-          ) : user._count.uploadedResources > resources.length ? (
+          ) : uploadCount > resources.length ? (
             <Link
               href={`/resources?uploader=${user.id}`}
               className={buttonVariants({ variant: "outline", size: "sm" })}
