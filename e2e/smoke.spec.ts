@@ -120,7 +120,7 @@ test.describe("CampusVault smoke", () => {
       timeout: 30_000,
       predicate: (download) => download.suggestedFilename().includes(marker),
     });
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Download", exact: true }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toContain(marker);
 

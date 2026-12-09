@@ -279,6 +279,7 @@ export default async function ResourceDetailPage({ params }: Context) {
                   <VersionDownload
                     resourceId={resource.id}
                     versionId={version.id}
+                    versionNumber={version.version}
                   />
                 </li>
               ))}

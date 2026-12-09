@@ -13,9 +13,11 @@ import { ApiError, postJson } from "@/lib/client";
 export function VersionDownload({
   resourceId,
   versionId,
+  versionNumber,
 }: {
   resourceId: string;
   versionId: string;
+  versionNumber: number;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -55,6 +57,7 @@ export function VersionDownload({
       type="button"
       onClick={onClick}
       disabled={loading}
+      aria-label={`Download version ${versionNumber}`}
       className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-accent disabled:opacity-60"
     >
       <Download className="h-3.5 w-3.5" />
