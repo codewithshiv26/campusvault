@@ -50,6 +50,42 @@ test.describe("CampusVault smoke", () => {
     ).toBeVisible();
   });
 
+  test("browse filters keep a subject that was applied on its own", async ({
+    page,
+    request,
+  }) => {
+    const resources = await (await request.get("/api/resources")).json();
+    const first = resources.items[0] as { subjectId: string; title: string };
+    expect(first?.subjectId).toBeTruthy();
+
+    const taxonomy = await (await request.get("/api/taxonomy")).json();
+    const subject = taxonomy.subjects.find(
+      (entry: { id: string }) => entry.id === first.subjectId,
+    ) as { id: string; code: string; name: string };
+    expect(subject?.id).toBeTruthy();
+
+    // The resource breadcrumb links to a single subject, without a branch or
+    // a semester. That filter must survive a resubmission of the form.
+    await page.goto(`/resources?subject=${subject.id}`);
+    await expect(
+      page.getByRole("button", { name: "Apply filters" }),
+    ).toBeVisible();
+
+    // The filter has to be applied, not silently ignored.
+    await expect(page.getByText(first.title).first()).toBeVisible();
+    await expect(page.getByText("Some filters looked invalid")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Apply filters" }).click();
+    await page.waitForURL(/subject=/);
+
+    const applied = new URL(page.url()).searchParams.getAll("subject");
+    expect(applied).toEqual([subject.id]);
+    await expect(
+      page.getByText(`${subject.code} · ${subject.name}`, { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText(first.title).first()).toBeVisible();
+  });
+
   test("student can sign in, upload a resource and download it", async ({
     page,
   }) => {
