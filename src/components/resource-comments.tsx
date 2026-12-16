@@ -77,10 +77,10 @@ export function ResourceComments({
 
   return (
     <section id="comments" className="space-y-4">
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
-        <MessageSquare className="h-5 w-5" /> Discussion
-        <span className="text-sm font-normal text-muted-foreground">
-          ({comments.length})
+      <h2 className="flex items-baseline gap-2 border-b pb-2 font-serif text-xl font-semibold">
+        <MessageSquare className="h-4 w-4 self-center" /> Discussion
+        <span className="font-mono text-[11px] font-normal text-muted-foreground">
+          {comments.length} {comments.length === 1 ? "note" : "notes"}
         </span>
       </h2>
 
@@ -104,7 +104,7 @@ export function ResourceComments({
           </div>
         </form>
       ) : (
-        <div className="rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground">
+        <div className="rounded-[4px] border bg-card p-4 text-sm text-muted-foreground">
           <Link href="/login" className="font-medium text-foreground hover:underline">
             Sign in
           </Link>{" "}
@@ -133,17 +133,17 @@ export function ResourceComments({
                     className="h-9 w-9 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-indigo-500/10 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] border bg-secondary font-mono text-[11px] font-semibold">
                     {initials(comment.user.name)}
                   </span>
                 )}
-                <div className="min-w-0 flex-1 rounded-lg border bg-card p-3">
+                <div className="min-w-0 flex-1 rounded-[4px] border bg-card p-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="font-medium text-foreground">
                       {comment.user.name}
                     </span>
                     {comment.user.role !== "STUDENT" ? (
-                      <span className="rounded-full bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400">
+                      <span className="rounded-[2px] border bg-secondary px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
                         {comment.user.role === "ADMIN" ? "Admin" : "Moderator"}
                       </span>
                     ) : null}

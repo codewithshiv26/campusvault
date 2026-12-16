@@ -214,17 +214,17 @@ export function ResourceActions({
         <Download className="h-4 w-4" />
         {downloading ? "Preparing…" : "Download"}
       </Button>
-      <p className="-mt-2 text-center text-xs text-muted-foreground">
+      <p className="-mt-2 text-center font-mono text-[11px] text-muted-foreground">
         {downloads} download{downloads === 1 ? "" : "s"} ·{" "}
         {isAuthenticated ? "free with your account" : "sign in required"}
       </p>
 
-      <div className="rounded-lg border p-3">
+      <div className="rounded-[4px] border p-3">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted-foreground">
-            Rate this resource
+          <span className="font-mono text-[11px] text-muted-foreground">
+            Rate this record
           </span>
-          <span className="text-xs text-muted-foreground">
+          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
             {ratingCount > 0 ? `${rating.toFixed(1)} · ${ratingCount}` : "No ratings"}
           </span>
         </div>
@@ -235,7 +235,7 @@ export function ResourceActions({
               type="button"
               onClick={() => rate(value)}
               disabled={busy === "rate"}
-              className="rounded p-0.5 transition-transform hover:scale-110 disabled:opacity-50"
+              className="rounded-[2px] p-0.5 transition-colors hover:bg-muted disabled:opacity-50"
               aria-label={`Rate ${value} out of 5`}
             >
               <Star
@@ -259,7 +259,7 @@ export function ResourceActions({
           aria-pressed={bookmarked}
         >
           {bookmarked ? (
-            <BookmarkCheck className="h-4 w-4 text-indigo-500" />
+            <BookmarkCheck className="h-4 w-4 text-brand" />
           ) : (
             <Bookmark className="h-4 w-4" />
           )}
@@ -273,7 +273,7 @@ export function ResourceActions({
           title={`${likes} like${likes === 1 ? "" : "s"}`}
         >
           <Heart
-            className={cn("h-4 w-4", liked && "fill-rose-500 text-rose-500")}
+            className={cn("h-4 w-4", liked && "fill-brand text-brand")}
           />
           {likes}
         </Button>
@@ -301,7 +301,7 @@ export function ResourceActions({
         <div className="space-y-2 border-t pt-4">
           <Link
             href={`/resources/${resourceId}/edit`}
-            className="flex h-9 w-full items-center justify-center gap-2 rounded-md border text-sm font-medium hover:bg-accent"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-[4px] border bg-card text-sm font-medium hover:bg-muted"
           >
             <Pencil className="h-4 w-4" /> Edit resource
           </Link>
@@ -317,8 +317,8 @@ export function ResourceActions({
       ) : null}
 
       {canModerate && status !== "APPROVED" ? (
-        <div className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
-          <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+        <div className="space-y-2 rounded-[4px] border border-amber-600/30 bg-amber-500/5 p-3">
+          <p className="font-mono text-[11px] text-amber-800 dark:text-amber-300">
             Moderation
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -351,7 +351,7 @@ export function ResourceActions({
             if (event.target === event.currentTarget) setReportOpen(false);
           }}
         >
-          <div className="w-full max-w-md rounded-xl border bg-background p-5 shadow-xl">
+          <div className="w-full max-w-md rounded-[6px] border bg-background p-5 shadow-2xl">
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="font-semibold">Report this resource</h2>
@@ -394,7 +394,7 @@ export function ResourceActions({
                 name="reason"
                 required
                 defaultValue="WRONG_CONTENT"
-                className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                className="h-10 w-full rounded-[4px] border border-input bg-card px-3 text-sm"
               >
                 {REPORT_REASONS.map((reason) => (
                   <option key={reason.value} value={reason.value}>
@@ -407,7 +407,7 @@ export function ResourceActions({
                 rows={3}
                 maxLength={1000}
                 placeholder="Optional details (max 1000 characters)"
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                className="w-full rounded-[4px] border border-input bg-card px-3 py-2 text-sm"
               />
               <div className="flex justify-end gap-2">
                 <Button

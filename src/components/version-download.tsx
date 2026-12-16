@@ -58,7 +58,7 @@ export function VersionDownload({
       onClick={onClick}
       disabled={loading}
       aria-label={`Download version ${versionNumber}`}
-      className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-accent disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 rounded-[4px] border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted disabled:opacity-60"
     >
       <Download className="h-3.5 w-3.5" />
       {loading ? "Preparing…" : "Download"}
