@@ -35,12 +35,15 @@ export default async function ProfileSettingsPage() {
       >
         <ChevronLeft className="h-4 w-4" /> Back to profile
       </Link>
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-4 border-b pb-5">
+        <div className="border-l-2 border-brand pl-4">
+          <p className="font-mono text-[11px] text-muted-foreground">
+            Account / settings
+          </p>
+          <h1 className="mt-1 font-serif text-3xl font-semibold tracking-[-0.015em]">
             Profile settings
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
             Update how you appear to other students and keep your academic
             details accurate so relevant resources are easier to find.
           </p>

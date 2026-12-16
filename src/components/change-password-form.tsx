@@ -43,7 +43,7 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {error ? (
-        <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+        <p className="rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
           {error}
         </p>
       ) : null}

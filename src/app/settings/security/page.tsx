@@ -17,28 +17,36 @@ export default async function SecuritySettingsPage() {
       >
         <ChevronLeft className="h-4 w-4" /> Back to profile
       </Link>
-      <div className="mt-4">
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight sm:text-3xl">
-          <ShieldCheck className="h-6 w-6" /> Password &amp; security
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Changing your password signs you out on every other device.
-        </p>
+      <div className="mt-4 border-b pb-5">
+        <div className="border-l-2 border-brand pl-4">
+          <p className="font-mono text-[11px] text-muted-foreground">
+            Account / security
+          </p>
+          <h1 className="mt-1 flex items-center gap-2 font-serif text-3xl font-semibold tracking-[-0.015em]">
+            <ShieldCheck className="h-6 w-6 text-brand" /> Password &amp;
+            security
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+            Changing your password signs you out on every other device.
+          </p>
+        </div>
       </div>
 
-      <section className="mt-8 rounded-xl border bg-card p-6">
-        <h2 className="text-sm font-semibold">Change password</h2>
+      <section className="mt-8 rounded-[4px] border bg-card p-5">
+        <h2 className="border-b pb-2 font-serif text-base font-semibold">
+          Change password
+        </h2>
         <div className="mt-4">
           <ChangePasswordForm />
         </div>
       </section>
 
       <p className="mt-6 text-sm text-muted-foreground">
-        <Link href="/settings/profile" className="font-medium hover:underline">
+        <Link href="/settings/profile" className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
           Edit your public profile
         </Link>{" "}
         ·{" "}
-        <Link href="/forgot-password" className="font-medium hover:underline">
+        <Link href="/forgot-password" className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
           Reset via email instead
         </Link>
       </p>

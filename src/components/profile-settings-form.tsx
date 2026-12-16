@@ -77,13 +77,15 @@ export function ProfileSettingsForm({
     <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[1fr_280px]">
       <div className="space-y-6">
         {error ? (
-          <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          <p className="rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
             {error}
           </p>
         ) : null}
 
-        <section className="space-y-4 rounded-xl border bg-card p-5">
-          <h2 className="text-sm font-semibold">Public profile</h2>
+        <section className="space-y-4 rounded-[4px] border bg-card p-5">
+          <h2 className="border-b pb-2 font-serif text-base font-semibold">
+            Public profile
+          </h2>
           <div className="space-y-1.5">
             <Label htmlFor="name">Full name</Label>
             <Input
@@ -123,8 +125,10 @@ export function ProfileSettingsForm({
           </div>
         </section>
 
-        <section className="space-y-4 rounded-xl border bg-card p-5">
-          <h2 className="text-sm font-semibold">Academic details</h2>
+        <section className="space-y-4 rounded-[4px] border bg-card p-5">
+          <h2 className="border-b pb-2 font-serif text-base font-semibold">
+            Academic details
+          </h2>
           <div className="space-y-1.5">
             <Label htmlFor="collegeId">College</Label>
             <Select
@@ -185,16 +189,16 @@ export function ProfileSettingsForm({
           </Button>
           <Link
             href={`/profile/${initial.id}`}
-            className="inline-flex h-10 items-center gap-1.5 rounded-md px-4 text-sm text-muted-foreground hover:text-foreground"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[4px] px-4 text-sm text-muted-foreground hover:text-foreground"
           >
             View public profile <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
 
-      <aside className="h-fit rounded-xl border bg-card p-5">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Preview
+      <aside className="h-fit rounded-[4px] border bg-card p-5 lg:sticky lg:top-20">
+        <p className="border-b pb-2 font-mono text-[11px] text-muted-foreground">
+          Public preview
         </p>
         <div className="mt-4 flex flex-col items-center text-center">
           {avatarUrl ? (
@@ -202,17 +206,17 @@ export function ProfileSettingsForm({
             <img
               src={avatarUrl}
               alt=""
-              className="h-20 w-20 rounded-full object-cover"
+              className="h-20 w-20 rounded-[3px] border object-cover"
               onError={(event) => {
                 event.currentTarget.style.display = "none";
               }}
             />
           ) : (
-            <span className="grid h-20 w-20 place-items-center rounded-full bg-indigo-500/10 text-xl font-bold text-indigo-600 dark:text-indigo-400">
+            <span className="grid h-20 w-20 place-items-center rounded-[3px] border bg-secondary font-serif text-2xl font-semibold">
               {initials(name || "Student")}
             </span>
           )}
-          <p className="mt-3 font-semibold">{name || "Your name"}</p>
+          <p className="mt-3 font-serif text-lg font-semibold">{name || "Your name"}</p>
           <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">
             {bio || "Your bio will appear here."}
           </p>
