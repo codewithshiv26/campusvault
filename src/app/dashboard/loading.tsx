@@ -7,7 +7,7 @@ export default function DashboardLoading() {
         {Array.from({ length: 5 }, (_, index) => (
           <div
             key={index}
-            className="h-24 animate-pulse rounded-xl border bg-muted/40"
+            className="h-24 animate-pulse rounded-[4px] border bg-muted/40"
           />
         ))}
       </div>
@@ -16,7 +16,7 @@ export default function DashboardLoading() {
         {Array.from({ length: 4 }, (_, index) => (
           <div
             key={index}
-            className="h-16 animate-pulse rounded-xl border bg-muted/40"
+            className="h-16 animate-pulse rounded-[4px] border bg-muted/40"
           />
         ))}
       </div>

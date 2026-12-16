@@ -26,14 +26,16 @@ export function DashboardStats({
   ];
 
   return (
-    <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border bg-border sm:grid-cols-3 lg:grid-cols-5">
       {items.map((item) => (
-        <div key={item.label} className="rounded-xl border bg-card p-4">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <div key={item.label} className="bg-card p-4">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
             <item.icon className="h-3.5 w-3.5" />
             {item.label}
           </div>
-          <dd className="mt-2 text-2xl font-bold tabular-nums">{item.value}</dd>
+          <dd className="mt-1.5 font-serif text-2xl font-semibold tabular-nums">
+            {item.value}
+          </dd>
         </div>
       ))}
     </dl>

@@ -71,18 +71,18 @@ export default async function DashboardPage() {
 
   return (
     <div className="container py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Dashboard
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+        <div className="border-l-2 border-brand pl-4">
+          <p className="font-mono text-[11px] text-muted-foreground">
+            Reading room / {session.user.role.toLowerCase()}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="mt-1 font-serif text-3xl font-semibold tracking-[-0.015em]">
             Welcome back, {session.user.name.split(" ")[0]}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {session.user.role === "STUDENT"
-              ? "Your uploads, saved resources and activity."
-              : `${session.user.role.toLowerCase()} account · uploads, saved and activity.`}
+              ? "Your uploads, saved records and activity."
+              : `${session.user.role.toLowerCase()} account · uploads, saved records and activity.`}
           </p>
         </div>
         <Link href="/resources/new" className={buttonVariants()}>
@@ -91,7 +91,7 @@ export default async function DashboardPage() {
       </div>
 
       {!session.user.emailVerified ? (
-        <div className="mt-5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+        <div className="mt-5 rounded-[4px] border border-amber-600/30 bg-amber-500/10 p-4 text-sm">
           <p className="font-medium text-amber-800 dark:text-amber-300">
             Verify your email
           </p>
@@ -114,10 +114,10 @@ export default async function DashboardPage() {
       <section className="mt-10">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <FileText className="h-5 w-5" /> My uploads
+            <h2 className="flex items-baseline gap-2 border-b pb-2 font-serif text-xl font-semibold">
+              <FileText className="h-4 w-4 self-center text-brand" /> My uploads
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground">
               Edit metadata, replace files or delete your resources.
               {uploadCount > uploads.length
                 ? ` Showing the ${uploads.length} most recent of ${uploadCount}.`
@@ -139,12 +139,12 @@ export default async function DashboardPage() {
             }
           />
         ) : (
-          <div className="mt-4 overflow-hidden rounded-xl border">
+          <div className="mt-4 overflow-hidden rounded-[4px] border">
             <div className="divide-y">
               {uploads.map((resource) => (
                 <div
                   key={resource.id}
-                  className="flex flex-wrap items-center gap-3 p-4"
+                  className="flex flex-wrap items-center gap-3 bg-card p-4 transition-colors hover:bg-secondary/30"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -166,12 +166,13 @@ export default async function DashboardPage() {
                         {resource.status.toLowerCase()}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {RESOURCE_TYPE_LABELS[resource.type]} · {resource.branch.code}{" "}
-                      · Sem {resource.semester.number} · {formatDate(resource.createdAt)}
+                    <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                      {RESOURCE_TYPE_LABELS[resource.type]} / {resource.branch.code}{" "}
+                      / Sem {resource.semester.number} /{" "}
+                      {formatDate(resource.createdAt)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-4 font-mono text-[11px] text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Download className="h-3.5 w-3.5" /> {resource.downloads}
                     </span>
@@ -197,10 +198,11 @@ export default async function DashboardPage() {
         <section>
           <div className="flex items-end justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-lg font-semibold">
-                <Bookmark className="h-5 w-5" /> Saved resources
+              <h2 className="flex items-baseline gap-2 border-b pb-2 font-serif text-xl font-semibold">
+                <Bookmark className="h-4 w-4 self-center text-brand" /> Saved
+                resources
               </h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Quick access to what you bookmarked.
               </p>
             </div>
@@ -233,9 +235,9 @@ export default async function DashboardPage() {
         </section>
 
         <aside className="space-y-4">
-          <div className="rounded-xl border bg-card p-5">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Download className="h-4 w-4" /> Recent downloads
+          <div className="rounded-[4px] border bg-card p-5">
+            <h2 className="flex items-center gap-2 border-b pb-2 font-serif text-base font-semibold">
+              <Download className="h-4 w-4 text-brand" /> Recent downloads
             </h2>
             {downloads.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">
@@ -247,11 +249,11 @@ export default async function DashboardPage() {
                   <li key={download.id}>
                     <Link
                       href={`/resources/${download.resource.id}`}
-                      className="line-clamp-2 text-sm hover:underline"
+                      className="line-clamp-2 text-sm decoration-brand/40 underline-offset-4 hover:underline"
                     >
                       {download.resource.title}
                     </Link>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="font-mono text-[11px] text-muted-foreground">
                       {formatDate(download.createdAt)}
                     </p>
                   </li>
@@ -260,8 +262,10 @@ export default async function DashboardPage() {
             )}
           </div>
 
-          <div className="rounded-xl border bg-card p-5 text-sm">
-            <h2 className="font-semibold">Quick links</h2>
+          <div className="rounded-[4px] border bg-card p-5 text-sm">
+            <h2 className="border-b pb-2 font-serif text-base font-semibold">
+              Quick links
+            </h2>
             <div className="mt-3 space-y-2">
               <Link href="/resources?sort=rating" className="block text-muted-foreground hover:text-foreground">
                 Top rated resources
