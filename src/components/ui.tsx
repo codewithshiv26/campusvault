@@ -146,7 +146,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-lg border bg-card text-card-foreground shadow-none",
+        "rounded-[4px] border bg-card text-card-foreground shadow-none",
         className,
       )}
       {...props}
@@ -278,7 +278,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-secondary/20 px-6 py-16 text-center",
+        "flex flex-col items-center justify-center rounded-[4px] border border-dashed border-border bg-secondary/20 px-6 py-16 text-center",
         className,
       )}
     >
