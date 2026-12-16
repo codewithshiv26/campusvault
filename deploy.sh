@@ -16,7 +16,7 @@
 #   DATABASE_URL            Neon/Supabase pooled or direct connection string (sslmode=require)
 #   SESSION_SECRET          >= 32 random characters  (openssl rand -base64 48)
 #   NEXT_PUBLIC_APP_URL     https://your-app.vercel.app
-#   CLOUDINARY_CLOUD_NAME
+#   CLOUDINARY_CLOUD_NAME   only when STORAGE_DRIVER=cloudinary
 #   CLOUDINARY_API_KEY
 #   CLOUDINARY_API_SECRET
 #   VERCEL_TOKEN            https://vercel.com/account/tokens
@@ -46,9 +46,6 @@ required=(
   DATABASE_URL
   SESSION_SECRET
   NEXT_PUBLIC_APP_URL
-  CLOUDINARY_CLOUD_NAME
-  CLOUDINARY_API_KEY
-  CLOUDINARY_API_SECRET
   VERCEL_TOKEN
   VERCEL_PROJECT_NAME
 )
@@ -68,8 +65,18 @@ case "$DATABASE_URL" in
   *) red "WARNING: DATABASE_URL does not contain sslmode=require. Managed Postgres (Neon/Supabase) requires SSL in production." ;;
 esac
 
-if [ "${STORAGE_DRIVER:-cloudinary}" != "cloudinary" ]; then
-  die "STORAGE_DRIVER must be 'cloudinary' in production. Local disk is not persistent on Vercel."
+STORAGE="${STORAGE_DRIVER:-cloudinary}"
+if [ "$STORAGE" != "cloudinary" ] && [ "$STORAGE" != "supabase" ]; then
+  die "STORAGE_DRIVER must be 'cloudinary' or 'supabase' in production. Local disk is not persistent on Vercel."
+fi
+if [ "$STORAGE" = "cloudinary" ]; then
+  for name in CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET; do
+    [ -n "${!name:-}" ] || die "$name is required when STORAGE_DRIVER=cloudinary"
+  done
+fi
+if [ "$STORAGE" = "supabase" ]; then
+  [ -n "${SUPABASE_URL:-}" ] || die "SUPABASE_URL is required when STORAGE_DRIVER=supabase"
+  [ -n "${SUPABASE_SERVICE_ROLE_KEY:-}" ] || die "SUPABASE_SERVICE_ROLE_KEY is required when STORAGE_DRIVER=supabase"
 fi
 
 VERCEL=(npx --yes vercel@latest)
@@ -105,6 +112,9 @@ env_names=(
   CLOUDINARY_API_KEY
   CLOUDINARY_API_SECRET
   CLOUDINARY_UPLOAD_FOLDER
+  SUPABASE_URL
+  SUPABASE_SERVICE_ROLE_KEY
+  SUPABASE_STORAGE_BUCKET
   SMTP_HOST
   SMTP_PORT
   SMTP_USER

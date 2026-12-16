@@ -20,7 +20,9 @@ import {
 import {
   apiFetch,
   uploadToCloudinary,
+  uploadToSupabase,
   type CloudinarySignature,
+  type SupabaseUploadTarget,
 } from "@/lib/client";
 import { cn, formatBytes } from "@/lib/utils";
 import type { TaxonomyData } from "@/lib/types";
@@ -50,6 +52,10 @@ type SignResponse = {
   folder?: string;
   signature?: string;
   uploadUrl?: string;
+  bucket?: string;
+  path?: string;
+  token?: string;
+  publicUrl?: string;
 };
 
 function extensionOf(fileName: string) {
@@ -157,7 +163,9 @@ export function ResourceForm({
       let signature: SignResponse | null = null;
       if (file) {
         try {
-          signature = await apiFetch<SignResponse>("/api/upload/sign");
+          signature = await apiFetch<SignResponse>(
+            `/api/upload/sign?fileName=${encodeURIComponent(file.name)}`,
+          );
         } catch {
           signature = null;
         }
@@ -165,7 +173,49 @@ export function ResourceForm({
 
       let payload: { resource: { id: string } };
 
-      if (file && signature?.configured && signature.uploadUrl && signature.apiKey) {
+      if (
+        file &&
+        signature?.configured &&
+        signature.driver === "supabase" &&
+        signature.uploadUrl &&
+        signature.publicUrl &&
+        signature.path
+      ) {
+        // Supabase: the file goes straight to the bucket over a signed URL.
+        const uploaded = await uploadToSupabase(
+          file,
+          {
+            bucket: signature.bucket ?? "campusvault",
+            path: signature.path,
+            token: signature.token ?? "",
+            uploadUrl: signature.uploadUrl,
+            publicUrl: signature.publicUrl,
+          } satisfies SupabaseUploadTarget,
+          setProgress,
+        );
+
+        payload = await apiFetch<{ resource: { id: string } }>(endpoint, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...fields,
+            ...(changelog ? { changelog } : {}),
+            file: {
+              url: uploaded.url,
+              publicId: uploaded.path,
+              fileName: file.name,
+              fileSize: uploaded.bytes,
+              mimeType: mimeFor(file),
+              thumbnailUrl: null,
+            },
+          }),
+        });
+      } else if (
+        file &&
+        signature?.configured &&
+        signature.uploadUrl &&
+        signature.apiKey
+      ) {
         const uploaded = await uploadToCloudinary(
           file,
           signature as CloudinarySignature,

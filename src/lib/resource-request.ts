@@ -10,10 +10,12 @@ import {
 } from "./validation";
 import {
   isAllowedCloudinaryUrl,
+  isAllowedSupabaseUrl,
   storageDriver,
   uploadFile,
   uploadFolder,
   verifyCloudinaryAsset,
+  verifySupabaseAsset,
   type StoredFile,
 } from "./storage";
 import { MIME_BY_EXTENSION } from "./constants";
@@ -114,22 +116,32 @@ export async function parseResourcePayload(
   const parsed = jsonSchema.parse(json);
   const { file: meta, changelog, ...rest } = parsed;
 
-  if (storageDriver() !== "cloudinary") {
+  const driver = storageDriver();
+  if (driver !== "cloudinary" && driver !== "supabase") {
     throw new AppError(
-      "Direct uploads require Cloudinary. Send a multipart form when using local storage.",
+      "Direct uploads require Cloudinary or Supabase. Send a multipart form when using local storage.",
       400,
       "STORAGE_MODE",
     );
   }
-  if (!isAllowedCloudinaryUrl(meta.url)) {
+  const isCloudinary = driver === "cloudinary";
+  const allowedUrl = isCloudinary
+    ? isAllowedCloudinaryUrl(meta.url)
+    : isAllowedSupabaseUrl(meta.url);
+  if (!allowedUrl) {
     throw new AppError("The file URL is not from this app's storage.", 400, "INVALID_FILE_URL");
   }
-  if (meta.thumbnailUrl && !isAllowedCloudinaryUrl(meta.thumbnailUrl)) {
-    throw new AppError(
-      "The thumbnail URL is not from this app's storage.",
-      400,
-      "INVALID_THUMBNAIL_URL",
-    );
+  if (meta.thumbnailUrl) {
+    const thumbnailAllowed = isCloudinary
+      ? isAllowedCloudinaryUrl(meta.thumbnailUrl)
+      : isAllowedSupabaseUrl(meta.thumbnailUrl);
+    if (!thumbnailAllowed) {
+      throw new AppError(
+        "The thumbnail URL is not from this app's storage.",
+        400,
+        "INVALID_THUMBNAIL_URL",
+      );
+    }
   }
   if (!meta.publicId) {
     throw new AppError(
@@ -138,12 +150,14 @@ export async function parseResourcePayload(
       "MISSING_STORAGE_ID",
     );
   }
-  if (!meta.publicId.startsWith(uploadFolder())) {
+  if (!meta.publicId.startsWith(`${uploadFolder()}/`)) {
     throw new AppError("The file is stored outside the allowed folder.", 400, "INVALID_FILE_PATH");
   }
 
   let actualSize = meta.fileSize;
-  const asset = await verifyCloudinaryAsset(meta.publicId);
+  const asset = isCloudinary
+    ? await verifyCloudinaryAsset(meta.publicId)
+    : await verifySupabaseAsset(meta.publicId);
   if (!asset) {
     throw new AppError(
       "We could not verify the uploaded file with storage. Please try again.",

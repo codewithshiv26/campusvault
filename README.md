@@ -29,7 +29,7 @@ Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 - httpOnly, `SameSite=Lax`, signed-JWT cookie sessions persisted as DB `Session` rows.
 - bcrypt password hashing, signed verification/reset tokens, protected routes via middleware and route-level RBAC checks.
 - Zod validation on every API body/query, file extension + MIME + magic-byte checks, filename sanitization, and per-IP/per-user in-memory rate limits.
-- Cloudinary direct signed uploads in production (avoids serverless body-size limits); local disk storage is explicitly refused when `NODE_ENV=production`.
+- Cloudinary **or Supabase Storage** direct signed uploads in production (avoids serverless body-size limits); local disk storage is explicitly refused when `NODE_ENV=production`.
 - 2-step Prisma migration history, idempotent demo seed, Vitest unit tests, Playwright smoke tests, CI workflow, Dockerfile, Compose stack and a Vercel deploy script.
 - Cross-request taxonomy cache (10 min, tag-invalidated on admin changes) so the catalogue is not re-queried on every page.
 - Self-hosted IBM Plex font files: production builds never depend on Google Fonts being reachable.
@@ -87,13 +87,16 @@ Copy `.env.example` to `.env` (local) or `.env.deploy` (deploy script). Never co
 | `DATABASE_URL` | yes | local Postgres URL | Prisma connection string. Use `?sslmode=require` for Neon or Supabase. |
 | `NEXT_PUBLIC_APP_URL` | yes | `http://localhost:3000` | Public base URL used in emailed links. No trailing slash. |
 | `SESSION_SECRET` | yes (≥32 chars) | dev placeholder | Signs session JWTs. Generate with `openssl rand -base64 48`. |
-| `STORAGE_DRIVER` | yes | `local` | `local` for development only; **`cloudinary` is enforced in production**. |
+| `STORAGE_DRIVER` | yes | `local` | `local` for development only; **`cloudinary` or `supabase` is enforced in production**. |
 | `LOCAL_UPLOAD_DIR` | no | `./public/uploads` | Directory for dev uploads (Compose sets `/app/uploads`). |
 | `ALLOW_LOCAL_STORAGE_IN_PRODUCTION` | no | `false` | Allow disk storage in production; only for self-hosted deployments with a persistent volume. |
 | `CLOUDINARY_CLOUD_NAME` | prod only | — | Cloudinary cloud name. |
 | `CLOUDINARY_API_KEY` | prod only | — | Cloudinary API key (used to sign direct uploads). |
 | `CLOUDINARY_API_SECRET` | prod only | — | Cloudinary API secret. Keep server-side only. |
 | `CLOUDINARY_UPLOAD_FOLDER` | no | `campusvault` | Folder prefix for uploaded assets. |
+| `SUPABASE_URL` | supabase storage | — | Project URL, e.g. `https://your-project.supabase.co`. |
+| `SUPABASE_SERVICE_ROLE_KEY` | supabase storage | — | Service role key. **Server-side only.** |
+| `SUPABASE_STORAGE_BUCKET` | no | `campusvault` | Public bucket that stores the uploads. |
 | `SMTP_HOST` | no | empty | When empty, development auto-verifies new accounts; production refuses sign-ups. |
 | `SMTP_PORT` | no | `587` | SMTP port. |
 | `SMTP_USER` / `SMTP_PASS` | no | empty | SMTP credentials. |
@@ -170,13 +173,40 @@ Supabase is a normal Postgres 15+ instance behind Prisma, so no code changes are
 
 **Use the direct connection string (port 5432).** Supabase's transaction pooler (port 6543) does not support prepared statements, so Prisma migrations fail against it. The session pooler on port 5432 works if a direct connection is not available.
 
-### 6.3 Cloudinary
+### 6.3 Supabase Storage (files)
+
+Supabase can host the uploaded PDFs and notes as well, so one project can hold
+both the database and the files.
+
+1. In the Supabase dashboard open **Storage** and create a **public** bucket
+   (the default name used here is `campusvault`).
+2. Copy the project URL and the **service role** key from
+   **Project Settings → API** and set:
+
+   ```bash
+   STORAGE_DRIVER="supabase"
+   SUPABASE_URL="https://your-project.supabase.co"
+   SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
+   SUPABASE_STORAGE_BUCKET="campusvault"
+   ```
+
+3. The service role key is server-side only. It is used to sign upload URLs
+   and to verify that a file really exists in the bucket before it is attached
+   to a resource. Never expose it to the browser.
+
+How it works: the browser asks `/api/upload/sign` for a short-lived signed
+upload URL and puts the file straight into the bucket, so the file never
+passes through the application server (which would hit the request body limit
+on serverless hosts). The app then verifies the object with Supabase and only
+attaches it to the resource if it exists and has the expected size.
+
+### 6.4 Cloudinary
 
 1. Create a Cloudinary account; note the cloud name, API key and API secret.
 2. Set `STORAGE_DRIVER=cloudinary` plus the three credentials and `CLOUDINARY_UPLOAD_FOLDER`.
 3. Uploads go directly from the browser to Cloudinary using a short-lived signature from `/api/upload/sign`; the API secret never reaches the client.
 
-### 6.4 Vercel
+### 6.5 Vercel
 
 **Automated (recommended):** fill `.env.deploy` from `.env.deploy.example`, then:
 
@@ -198,7 +228,7 @@ The script checks required variables, runs `pnpm install --frozen-lockfile`, `pr
 
 **Post-deploy checklist:** load the site over HTTPS; register and sign in; upload a PDF and confirm it appears in Cloudinary; download it and confirm the counter increments; sign in as the admin and check the moderation queue; configure real SMTP so verification/reset emails are delivered.
 
-### 6.5 Self-hosted / Docker
+### 6.6 Self-hosted / Docker
 
 `Dockerfile` is multi-stage and uses Next.js `output: "standalone"`. `docker-compose.yml` defines Postgres, a one-shot migration service, the app and an optional seed profile:
 
