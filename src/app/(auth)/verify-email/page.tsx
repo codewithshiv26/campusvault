@@ -25,14 +25,14 @@ export default async function VerifyEmailPage({
       footer={
         <span>
           Already verified?{" "}
-          <Link href="/login" className="font-medium text-foreground hover:underline">
+          <Link href="/login" className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
             Sign in
           </Link>
         </span>
       }
     >
       <div className="flex justify-center py-2">
-        <div className="grid h-16 w-16 place-items-center rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+        <div className="grid h-14 w-14 place-items-center rounded-[3px] border bg-secondary text-brand">
           {failed ? (
             <MailWarning className="h-8 w-8" />
           ) : (
@@ -53,11 +53,11 @@ export default async function VerifyEmailPage({
       )}
       <ResendVerification />
       <div className="flex justify-center gap-3 text-sm">
-        <Link href="/login" className="font-medium hover:underline">
+        <Link href="/login" className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
           Go to sign in
         </Link>
-        <span className="text-muted-foreground">·</span>
-        <Link href="/forgot-password" className="font-medium hover:underline">
+        <span className="text-muted-foreground" aria-hidden>/</span>
+        <Link href="/forgot-password" className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
           Reset password
         </Link>
       </div>

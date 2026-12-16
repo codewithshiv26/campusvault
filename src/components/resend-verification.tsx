@@ -34,7 +34,7 @@ export function ResendVerification({ email = "" }: { email?: string }) {
 
   if (sent) {
     return (
-      <div className="mt-4 flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-400">
+      <div className="mt-4 flex items-start gap-2 rounded-[4px] border border-emerald-600/30 bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-300">
         <MailCheck className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
           If that account still needs verification, a new link is on its way.
@@ -47,7 +47,7 @@ export function ResendVerification({ email = "" }: { email?: string }) {
   return (
     <form onSubmit={onSubmit} className="mt-4 space-y-3" noValidate>
       {error ? (
-        <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+        <p className="rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
           {error}
         </p>
       ) : null}
