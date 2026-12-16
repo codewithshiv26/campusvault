@@ -53,7 +53,16 @@ export async function generateMetadata({ params }: Context): Promise<Metadata> {
   return {
     title: resource.title,
     description,
+    alternates: { canonical: `/resources/${id}` },
     openGraph: {
+      type: "article",
+      url: `/resources/${id}`,
+      title: resource.title,
+      description,
+      images: resource.thumbnailUrl ? [resource.thumbnailUrl] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
       title: resource.title,
       description,
       images: resource.thumbnailUrl ? [resource.thumbnailUrl] : undefined,
@@ -96,8 +105,46 @@ export default async function ResourceDetailPage({ params }: Context) {
   const isPdf = resource.mimeType === "application/pdf";
   const isImage = resource.mimeType.startsWith("image/");
 
+  // Structured data helps search engines show the course, semester and type
+  // alongside the result instead of treating an upload as an anonymous file.
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    name: resource.title,
+    description: resource.description,
+    url: `/resources/${resource.id}`,
+    learningResourceType: resource.type,
+    educationalLevel: `Semester ${resource.semester.number}`,
+    about: {
+      "@type": "Course",
+      name: resource.subject.name,
+      courseCode: resource.subject.code,
+    },
+    datePublished: resource.createdAt.toISOString(),
+    dateModified: resource.updatedAt.toISOString(),
+    inLanguage: "en",
+    isAccessibleForFree: true,
+    ...(resource.ratingCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(resource.ratingAvg.toFixed(1)),
+            ratingCount: resource.ratingCount,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+  };
+
   return (
     <div className="container py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <nav className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
         <Link href="/resources" className="hover:text-foreground">
           Resources
