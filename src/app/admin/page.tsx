@@ -66,15 +66,15 @@ export default async function AdminPage() {
 
   return (
     <div className="container py-10">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5" /> Staff
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
+        <div className="border-l-2 border-brand pl-4">
+          <p className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5" /> Staff / moderation desk
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="mt-1 font-serif text-3xl font-semibold tracking-[-0.015em]">
             Admin console
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1.5 text-sm text-muted-foreground">
             Moderate uploads and reports, manage users, and keep the academic
             taxonomy tidy.
           </p>

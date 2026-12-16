@@ -217,22 +217,22 @@ export function AdminConsole({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 border-b pb-4">
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-[3px] border px-3 py-1.5 font-mono text-[11px] font-medium transition-colors ${
               tab === item.id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "hover:bg-accent"
+                ? "border-brand bg-brand text-brand-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
             }`}
           >
             <item.icon className="h-4 w-4" />
             {item.label}
             {item.id === "moderation" && pending.length + reports.length > 0 ? (
-              <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-black">
+              <span className="rounded-[2px] border border-amber-600/30 bg-amber-500/20 px-1.5 text-[10px] font-semibold tabular-nums text-amber-800 dark:text-amber-300">
                 {pending.length + reports.length}
               </span>
             ) : null}
@@ -244,7 +244,7 @@ export function AdminConsole({
         <div className="grid gap-6 xl:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center justify-between text-base">
+              <CardTitle className="flex items-center justify-between font-serif text-lg">
                 Pending uploads
                 <Badge variant="warning">{pending.length}</Badge>
               </CardTitle>
@@ -259,22 +259,23 @@ export function AdminConsole({
                 />
               ) : (
                 pending.map((resource) => (
-                  <div key={resource.id} className="rounded-lg border p-3">
+                  <div key={resource.id} className="rounded-[4px] border bg-secondary/20 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <Link
                           href={`/resources/${resource.id}`}
-                          className="line-clamp-2 text-sm font-medium hover:underline"
+                          className="line-clamp-2 font-serif text-base font-semibold decoration-brand/40 underline-offset-4 hover:underline"
                         >
                           {resource.title}
                         </Link>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {RESOURCE_TYPE_LABELS[resource.type] ?? resource.type} ·{" "}
-                          {resource.branch.code} · Sem {resource.semester.number} ·{" "}
+                        <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                          {RESOURCE_TYPE_LABELS[resource.type] ?? resource.type} /{" "}
+                          {resource.branch.code} / Sem {resource.semester.number} /{" "}
                           {resource.subject.code}
                         </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {resource.uploader.name} · {formatDate(resource.createdAt)} ·{" "}
+                        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                          {resource.uploader.name} /{" "}
+                          {formatDate(resource.createdAt)} /{" "}
                           {formatBytes(resource.fileSize)}
                         </p>
                       </div>
@@ -314,7 +315,7 @@ export function AdminConsole({
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center justify-between text-base">
+              <CardTitle className="flex items-center justify-between font-serif text-lg">
                 Open reports
                 <Badge variant="destructive">{reports.length}</Badge>
               </CardTitle>
@@ -329,7 +330,7 @@ export function AdminConsole({
                 />
               ) : (
                 reports.map((report) => (
-                  <div key={report.id} className="rounded-lg border p-3">
+                  <div key={report.id} className="rounded-[4px] border bg-secondary/20 p-3">
                     <div className="flex items-start gap-2">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
                       <div className="min-w-0">
@@ -338,7 +339,7 @@ export function AdminConsole({
                         </p>
                         <Link
                           href={`/resources/${report.resource.id}`}
-                          className="line-clamp-1 text-sm hover:underline"
+                          className="line-clamp-1 text-sm decoration-brand/40 underline-offset-4 hover:underline"
                         >
                           {report.resource.title}
                         </Link>
@@ -347,8 +348,8 @@ export function AdminConsole({
                             “{report.details}”
                           </p>
                         ) : null}
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Reported by {report.reporter.name} ·{" "}
+                        <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                          Reported by {report.reporter.name} /{" "}
                           {formatDate(report.createdAt)}
                         </p>
                       </div>
@@ -390,12 +391,12 @@ export function AdminConsole({
       {tab === "users" ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Users</CardTitle>
+            <CardTitle className="font-serif text-lg">Users</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b text-xs uppercase text-muted-foreground">
+                <thead className="border-b font-mono text-[10px] text-muted-foreground">
                   <tr>
                     <th className="px-2 py-2">Student</th>
                     <th className="px-2 py-2">Uploads</th>
@@ -405,7 +406,7 @@ export function AdminConsole({
                 </thead>
                 <tbody>
                   {users.map((user) => (
-                    <tr key={user.id} className="border-b last:border-0">
+                    <tr key={user.id} className="border-b transition-colors last:border-0 hover:bg-secondary/30">
                       <td className="px-2 py-3">
                         <p className="font-medium">{user.name}</p>
                         <p className="text-xs text-muted-foreground">{user.email}</p>
@@ -422,7 +423,7 @@ export function AdminConsole({
                             value={user.role}
                             onChange={(event) => updateRole(user.id, event.target.value)}
                             disabled={busy === user.id || user.id === currentUserId}
-                            className="h-8 rounded-md border bg-background px-2 text-xs"
+                            className="h-8 rounded-[3px] border border-input bg-card px-2 text-xs"
                           >
                             <option value="STUDENT">Student</option>
                             <option value="MODERATOR">Moderator</option>
@@ -445,7 +446,7 @@ export function AdminConsole({
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Add college</CardTitle>
+                <CardTitle className="font-serif text-lg">Add college</CardTitle>
               </CardHeader>
               <CardContent>
                 <form
@@ -469,7 +470,7 @@ export function AdminConsole({
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Add semester</CardTitle>
+                <CardTitle className="font-serif text-lg">Add semester</CardTitle>
               </CardHeader>
               <CardContent>
                 <form
@@ -510,7 +511,7 @@ export function AdminConsole({
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Add branch</CardTitle>
+                <CardTitle className="font-serif text-lg">Add branch</CardTitle>
               </CardHeader>
               <CardContent>
                 <form
@@ -549,7 +550,7 @@ export function AdminConsole({
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Add subject</CardTitle>
+                <CardTitle className="font-serif text-lg">Add subject</CardTitle>
               </CardHeader>
               <CardContent>
                 <form
@@ -606,11 +607,11 @@ export function AdminConsole({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Current structure</CardTitle>
+              <CardTitle className="font-serif text-lg">Current structure</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {taxonomy.colleges.map((college) => (
-                <div key={college.id} className="rounded-lg border p-3">
+                <div key={college.id} className="rounded-[4px] border bg-secondary/20 p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-medium">{college.name}</p>
@@ -633,7 +634,7 @@ export function AdminConsole({
                     {college.branches.map((branch) => (
                       <li
                         key={branch.id}
-                        className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-2 py-1.5 text-xs"
+                        className="flex items-center justify-between gap-2 rounded-[3px] bg-secondary/60 px-2 py-1.5 font-mono text-[11px]"
                       >
                         <span>
                           <span className="font-medium">{branch.code}</span> —{" "}
@@ -654,7 +655,7 @@ export function AdminConsole({
                 </div>
               ))}
 
-              <div className="rounded-lg border p-3">
+              <div className="rounded-[4px] border bg-secondary/20 p-3">
                 <p className="text-sm font-medium">Semesters</p>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {taxonomy.semesters.map((semester) => (
@@ -663,7 +664,7 @@ export function AdminConsole({
                         type="button"
                         onClick={() => deleteTaxonomy("semester", semester.id)}
                         disabled={busy === semester.id}
-                        className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs hover:border-destructive hover:text-destructive"
+                        className="inline-flex items-center gap-1.5 rounded-[3px] border bg-card px-2 py-1 font-mono text-[11px] hover:border-destructive hover:text-destructive"
                         aria-label={`Delete ${semester.label}`}
                         title="Delete semester"
                       >
@@ -678,7 +679,7 @@ export function AdminConsole({
                 </p>
               </div>
 
-              <div className="rounded-lg border p-3">
+              <div className="rounded-[4px] border bg-secondary/20 p-3">
                 <p className="text-sm font-medium">Delete a subject</p>
                 <div className="mt-2 flex gap-2">
                   <Select
