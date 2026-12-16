@@ -19,16 +19,20 @@ export default async function BookmarksPage() {
 
   return (
     <div className="container py-10">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        Saved
-      </p>
-      <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight sm:text-3xl">
-        <Bookmark className="h-6 w-6" /> Bookmarks
-      </h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {bookmarks.length} resource{bookmarks.length === 1 ? "" : "s"} saved for
-        later.
-      </p>
+      <div className="border-b pb-5">
+        <div className="border-l-2 border-brand pl-4">
+          <p className="font-mono text-[11px] text-muted-foreground">
+            Reading room / saved
+          </p>
+          <h1 className="mt-1 flex items-center gap-2 font-serif text-3xl font-semibold tracking-[-0.015em]">
+            <Bookmark className="h-6 w-6 text-brand" /> Bookmarks
+          </h1>
+          <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+            {bookmarks.length} record{bookmarks.length === 1 ? "" : "s"} held for
+            later
+          </p>
+        </div>
+      </div>
 
       {bookmarks.length === 0 ? (
         <EmptyState

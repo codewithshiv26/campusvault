@@ -63,22 +63,24 @@ export default async function ProfilePage({ params }: Context) {
 
   return (
     <div className="container py-10">
-      <div className="flex flex-col gap-6 rounded-2xl border bg-card p-6 sm:flex-row sm:items-start">
+      <div className="flex flex-col gap-6 rounded-[4px] border bg-card p-6 sm:flex-row sm:items-start">
         {user.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={user.avatarUrl}
             alt=""
-            className="h-20 w-20 rounded-full object-cover"
+            className="h-24 w-24 shrink-0 rounded-[3px] border object-cover"
           />
         ) : (
-          <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-indigo-500/10 text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+          <span className="grid h-24 w-24 shrink-0 place-items-center rounded-[3px] border bg-secondary font-serif text-3xl font-semibold">
             {initials(user.name)}
           </span>
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">{user.name}</h1>
+            <h1 className="font-serif text-3xl font-semibold tracking-[-0.015em]">
+              {user.name}
+            </h1>
             {user.role !== "STUDENT" ? (
               <Badge variant="secondary">
                 {user.role === "ADMIN" ? "Admin" : "Moderator"}
@@ -87,7 +89,7 @@ export default async function ProfilePage({ params }: Context) {
             {isOwn ? (
               <Link
                 href="/settings/profile"
-                className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                className="text-xs font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
               >
                 Manage profile
               </Link>
@@ -100,7 +102,7 @@ export default async function ProfilePage({ params }: Context) {
               Student contributor on CampusVault.
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted-foreground">
             {user.college ? (
               <span className="flex items-center gap-1">
                 <GraduationCap className="h-3.5 w-3.5" /> {user.college.name}
@@ -119,35 +121,37 @@ export default async function ProfilePage({ params }: Context) {
             {isOwn ? <span>{user.email}</span> : null}
           </div>
         </div>
-        <dl className="grid grid-cols-3 gap-4 text-center sm:gap-6">
-          <div>
-            <dt className="text-xs text-muted-foreground">Uploads</dt>
-            <dd className="text-xl font-bold tabular-nums">{uploadCount}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">Downloads</dt>
-            <dd className="text-xl font-bold tabular-nums">
-              {aggregate._sum.downloads ?? 0}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted-foreground">Avg rating</dt>
-            <dd className="text-xl font-bold tabular-nums">
-              {aggregate._avg.ratingAvg
+        <dl className="grid w-full grid-cols-3 gap-px overflow-hidden rounded-[4px] border bg-border sm:w-auto sm:min-w-[17rem]">
+          {[
+            ["Uploads", uploadCount.toString()],
+            ["Downloads", String(aggregate._sum.downloads ?? 0)],
+            [
+              "Avg rating",
+              aggregate._avg.ratingAvg
                 ? aggregate._avg.ratingAvg.toFixed(1)
-                : "—"}
-            </dd>
-          </div>
+                : "—",
+            ],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-card p-3 text-center">
+              <dt className="font-mono text-[10px] text-muted-foreground">
+                {label}
+              </dt>
+              <dd className="mt-1 font-serif text-xl font-semibold tabular-nums">
+                {value}
+              </dd>
+            </div>
+          ))}
         </dl>
       </div>
 
       <section className="mt-10">
         <div className="flex items-end justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <BookOpen className="h-5 w-5" /> Public uploads
+          <div className="flex-1">
+            <h2 className="flex items-baseline gap-2 border-b pb-2 font-serif text-xl font-semibold">
+              <BookOpen className="h-4 w-4 self-center text-brand" /> Public
+              uploads
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="mt-2 text-sm text-muted-foreground">
               Approved resources shared by {user.name.split(" ")[0]}.
             </p>
           </div>
