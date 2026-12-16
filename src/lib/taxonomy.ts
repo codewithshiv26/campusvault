@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { prisma } from "./prisma";
 
 export type TaxonomyBranch = {
@@ -34,7 +35,14 @@ export type Taxonomy = {
   subjects: TaxonomySubject[];
 };
 
-export const getTaxonomy = cache(async (): Promise<Taxonomy> => {
+/**
+ * Loads the colleges, branches, semesters and subjects.
+ *
+ * The taxonomy changes rarely and is read on nearly every page, so it is
+ * cached across requests and tagged. Admin mutations call `revalidateTag`
+ * so the catalogue refreshes immediately after a change.
+ */
+const loadTaxonomy = async (): Promise<Taxonomy> => {
   const [colleges, semesters, subjects] = await Promise.all([
     prisma.college.findMany({
       orderBy: { name: "asc" },
@@ -73,4 +81,22 @@ export const getTaxonomy = cache(async (): Promise<Taxonomy> => {
     })),
     subjects,
   };
+};
+
+const cachedTaxonomy = unstable_cache(loadTaxonomy, ["taxonomy"], {
+  tags: ["taxonomy"],
+  revalidate: 600,
 });
+
+/**
+ * The taxonomy for the current request.
+ *
+ * `cache` deduplicates repeated calls inside one render, while the cached
+ * wrapper above keeps the result between requests.
+ */
+export const getTaxonomy = cache(async (): Promise<Taxonomy> =>
+  cachedTaxonomy(),
+);
+
+/** Tag used to drop the cached taxonomy after an admin change. */
+export const TAXONOMY_TAG = "taxonomy";

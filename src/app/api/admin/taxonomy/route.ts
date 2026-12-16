@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { revalidateTag } from "next/cache";
 import { apiAdmin, apiStaff, handleError, ok, readJson } from "@/lib/api";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
-import { getTaxonomy } from "@/lib/taxonomy";
+import { getTaxonomy, TAXONOMY_TAG } from "@/lib/taxonomy";
 import { taxonomySchema } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
 import { deleteTaxonomyRecord } from "@/lib/resource-service";
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
         },
         select: { id: true, name: true, slug: true },
       });
+      revalidateTag(TAXONOMY_TAG);
       return ok({ college }, 201);
     }
 
@@ -58,6 +60,7 @@ export async function POST(request: Request) {
         },
         select: { id: true, name: true, code: true },
       });
+      revalidateTag(TAXONOMY_TAG);
       return ok({ branch }, 201);
     }
 
@@ -69,6 +72,7 @@ export async function POST(request: Request) {
         },
         select: { id: true, number: true, label: true },
       });
+      revalidateTag(TAXONOMY_TAG);
       return ok({ semester }, 201);
     }
 
@@ -98,6 +102,7 @@ export async function POST(request: Request) {
         },
         select: { id: true, name: true, code: true },
       });
+      revalidateTag(TAXONOMY_TAG);
       return ok({ subject }, 201);
     }
 
@@ -119,6 +124,7 @@ export async function DELETE(request: Request) {
     // The resources below the entry are removed by the database, so their
     // files have to be removed as well.
     await deleteTaxonomyRecord(input.entity, input.id);
+    revalidateTag(TAXONOMY_TAG);
 
     return ok({ success: true });
   } catch (error) {
