@@ -91,7 +91,10 @@ export default async function DashboardPage() {
       </div>
 
       {!session.user.emailVerified ? (
-        <div className="mt-5 rounded-[4px] border border-amber-600/30 bg-amber-500/10 p-4 text-sm">
+        <div
+          role="status"
+          className="mt-5 rounded-[4px] border border-amber-600/30 bg-amber-500/10 p-4 text-sm"
+        >
           <p className="font-medium text-amber-800 dark:text-amber-300">
             Verify your email
           </p>

@@ -41,7 +41,10 @@ export function AuthCard({
 
 export function AuthNotice({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-[4px] border border-emerald-600/30 bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-300">
+    <div
+      role="status"
+      className="rounded-[4px] border border-emerald-600/30 bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-300"
+    >
       {children}
     </div>
   );
@@ -49,7 +52,10 @@ export function AuthNotice({ children }: { children: ReactNode }) {
 
 export function AuthError({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+    <div
+      role="alert"
+      className="rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+    >
       {children}
     </div>
   );

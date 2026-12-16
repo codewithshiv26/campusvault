@@ -19,7 +19,10 @@ import type { TaxonomyData } from "@/lib/types";
 function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div className="flex items-start gap-2 rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+    <div
+      role="alert"
+      className="flex items-start gap-2 rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+    >
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>
     </div>
@@ -28,7 +31,10 @@ function FormError({ message }: { message: string | null }) {
 
 function FormSuccess({ message }: { message: string }) {
   return (
-    <div className="flex items-start gap-2 rounded-[4px] border border-emerald-600/30 bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-300">
+    <div
+      role="status"
+      className="flex items-start gap-2 rounded-[4px] border border-emerald-600/30 bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-300"
+    >
       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>
     </div>

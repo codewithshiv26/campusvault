@@ -77,7 +77,10 @@ export function ProfileSettingsForm({
     <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-[1fr_280px]">
       <div className="space-y-6">
         {error ? (
-          <p className="rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          >
             {error}
           </p>
         ) : null}
