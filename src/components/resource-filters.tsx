@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Filter, RotateCcw, Search } from "lucide-react";
+import { ChevronDown, Filter, RotateCcw, Search } from "lucide-react";
 import {
   Button,
   Input,
   Label,
   Select,
 } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import {
   RESOURCE_TYPES,
   SORT_OPTIONS,
@@ -73,27 +74,52 @@ export function ResourceFilters({
       current.uploader,
   );
 
+  // On a phone the filter panel is taller than the results it refines, so it
+  // starts collapsed. When a filter is already applied it opens, because the
+  // visitor has to be able to see what is narrowing the archive.
+  const [open, setOpen] = useState(hasFilters);
+
   return (
     <form
       action="/resources"
       method="get"
       className="rounded-[4px] border bg-card p-4 lg:sticky lg:top-20"
     >
-      <div className="mb-4 flex items-center justify-between border-b pb-3">
+      <div className="mb-4 flex items-center justify-between gap-2 border-b pb-3">
         <h2 className="flex items-center gap-2 font-serif text-base font-semibold">
           <Filter className="h-4 w-4 text-brand" /> Refine the shelf
         </h2>
-        {hasFilters ? (
-          <Link
-            href="/resources"
-            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        <div className="flex items-center gap-3">
+          {hasFilters ? (
+            <Link
+              href="/resources"
+              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <RotateCcw className="h-3 w-3" /> Clear
+            </Link>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="filter-fields"
+            className="inline-flex items-center gap-1 text-xs font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-brand lg:hidden"
           >
-            <RotateCcw className="h-3 w-3" /> Clear
-          </Link>
-        ) : null}
+            {open ? "Hide" : "Show"}
+            <ChevronDown
+              className={cn(
+                "h-3.5 w-3.5 transition-transform",
+                open && "rotate-180",
+              )}
+            />
+          </button>
+        </div>
       </div>
 
-      <div className="space-y-4">
+      <div
+        id="filter-fields"
+        className={cn("space-y-4", open ? "block" : "hidden lg:block")}
+      >
         <div className="space-y-1.5">
           <Label htmlFor="filter-q">Search</Label>
           <div className="relative">
