@@ -86,6 +86,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
                   active &&
@@ -99,6 +100,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
           {isStaff ? (
             <Link
               href="/admin"
+              aria-current={pathname.startsWith("/admin") ? "page" : undefined}
               className={cn(
                 "relative flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
                 pathname.startsWith("/admin") &&
@@ -189,6 +191,9 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={
+                  isActive(pathname, item.href) ? "page" : undefined
+                }
                 className={cn(
                   "flex items-center gap-2 border-l-2 border-transparent px-3 py-2.5 text-sm font-medium hover:bg-secondary/60",
                   isActive(pathname, item.href) &&
@@ -202,6 +207,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
             {isStaff ? (
               <Link
                 href="/admin"
+                aria-current={pathname.startsWith("/admin") ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-2 border-l-2 border-transparent px-3 py-2.5 text-sm font-medium hover:bg-secondary/60",
                   pathname.startsWith("/admin") &&
