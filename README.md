@@ -283,8 +283,8 @@ Checked on 2026-12-16 against a seeded local PostgreSQL 19 instance:
 
 - `pnpm typecheck` — passes.
 - `pnpm lint` — passes.
-- `pnpm test` — **10 files / 112 tests passed** (utils, validation, rate limits, password hashing, client API helpers, structured data and the upload payload parser).
+- `pnpm test` — **11 files / 124 tests passed** (utils, validation, rate limits, password hashing, client API helpers, structured data, the upload payload parser and the storage drivers).
 - `pnpm build` — succeeds and emits **44 routes**. Rendering is dynamic, so the build needs **no database connection**; this was verified with an unreachable `DATABASE_URL`.
-- `pnpm test:e2e` — **5 passed** (home page; browse filters keep an applied subject; missing-record page; mobile menu keyboard behaviour; sign in → upload → download).
+- `pnpm test:e2e` — **6 passed** (home page; browse filters keep an applied subject; missing-record page; mobile menu keyboard behaviour; collapsible filter panel; sign in → upload → download).
 
 A harmless Prisma warning notes that the `package.json#prisma` seed config is deprecated in Prisma 7; the project pins Prisma 6, so it is safe today. CI (`.github/workflows/ci.yml`) repeats typecheck, lint, unit tests, build and Playwright against a disposable Postgres service.
