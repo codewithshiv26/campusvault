@@ -1,6 +1,5 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
 import type { Prisma, ResourceStatus, Role } from "@prisma/client";
 import { prisma } from "./prisma";
 import { AppError } from "./errors";
@@ -10,12 +9,10 @@ import type { StoredFile } from "./storage";
 import { deleteStoredFile } from "./storage";
 import type { ResourceInput } from "./validation";
 
+export { hashBuffer } from "./hash";
+
 export function approvalRequired(): boolean {
   return process.env.REQUIRE_UPLOAD_APPROVAL === "true";
-}
-
-export function hashBuffer(buffer: Buffer): string {
-  return createHash("sha256").update(buffer).digest("hex");
 }
 
 export function normalizeTags(input: ResourceInput["tags"]): string[] {

@@ -17,7 +17,7 @@ import {
   type StoredFile,
 } from "./storage";
 import { MIME_BY_EXTENSION } from "./constants";
-import { hashBuffer } from "./resource-service";
+import { hashBuffer } from "./hash";
 
 const preuploadSchema = z.object({
   url: z.string().url().max(2000),
