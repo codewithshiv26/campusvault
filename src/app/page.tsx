@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { CatalogSpecimen } from "@/components/catalog-specimen";
 import { ResourceCard } from "@/components/resource-card";
-import { Button, buttonVariants } from "@/components/ui";
+import { Button, buttonVariants, EmptyState } from "@/components/ui";
 import { RESOURCE_TYPES } from "@/lib/constants";
 import {
   getPlatformStats,
@@ -197,11 +197,25 @@ export default async function HomePage() {
             Browse all
           </Link>
         </div>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {recent.items.map((resource) => (
-            <ResourceCard key={resource.id} resource={resource} />
-          ))}
-        </div>
+        {recent.items.length === 0 ? (
+          <EmptyState
+            className="mt-6"
+            icon={<BookOpenCheck className="h-5 w-5" />}
+            title="The shelves are empty for now"
+            description="Nobody has filed a record in this archive yet. Upload the first set of notes or papers and it will show up here once a moderator approves it."
+            action={
+              <Link href="/resources/new" className={buttonVariants()}>
+                Upload the first resource
+              </Link>
+            }
+          />
+        ) : (
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {recent.items.map((resource) => (
+              <ResourceCard key={resource.id} resource={resource} />
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="border-y bg-card">
