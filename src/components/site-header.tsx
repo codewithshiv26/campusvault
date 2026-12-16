@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
   LayoutDashboard,
@@ -49,10 +49,25 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // Close the mobile disclosure with Escape and hand focus back to its trigger
+  // so keyboard users are not stranded inside a menu that just disappeared.
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const isStaff = user?.role === "ADMIN" || user?.role === "MODERATOR";
 
@@ -131,7 +146,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                   <img
                     src={user.avatarUrl}
                     alt=""
-                    className="h-7 w-7 rounded-full object-cover"
+                    className="h-7 w-7 rounded-[2px] object-cover"
                   />
                 ) : (
                   <span className="grid h-7 w-7 place-items-center rounded-[2px] bg-secondary font-mono text-[11px] font-semibold text-foreground">
@@ -172,12 +187,14 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
           <ThemeToggle />
 
           <Button
+            ref={menuButtonRef}
             variant="ghost"
             size="icon"
             className="md:hidden"
             onClick={() => setOpen((value) => !value)}
-            aria-label="Toggle menu"
+            aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-navigation"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
@@ -185,8 +202,11 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
       </div>
 
       {open ? (
-        <div className="border-t bg-background md:hidden">
-          <nav className="container flex flex-col py-2">
+        <div id="mobile-navigation" className="border-t bg-background md:hidden">
+          <nav
+            aria-label="Mobile navigation"
+            className="container flex flex-col py-2"
+          >
             {NAV.map((item) => (
               <Link
                 key={item.href}

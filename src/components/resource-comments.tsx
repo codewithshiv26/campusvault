@@ -130,7 +130,7 @@ export function ResourceComments({
                   <img
                     src={comment.user.avatarUrl}
                     alt=""
-                    className="h-9 w-9 shrink-0 rounded-full object-cover"
+                    className="h-9 w-9 shrink-0 rounded-[2px] object-cover"
                   />
                 ) : (
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] border bg-secondary font-mono text-[11px] font-semibold">
