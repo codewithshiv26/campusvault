@@ -17,6 +17,7 @@ const eslintConfig = [
       "test-results/**",
       "prisma/generated/**",
       "next-env.d.ts",
+      "ticketvault/**",
     ],
   },
 ];
