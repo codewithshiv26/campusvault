@@ -18,7 +18,7 @@ export default async function ResetPasswordPage({
         title="Invalid reset link"
         subtitle="This link is missing its token. Request a fresh one."
         footer={
-          <Link href="/login" className="font-medium text-foreground hover:underline">
+          <Link href="/login" className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
             Back to sign in
           </Link>
         }
@@ -29,7 +29,7 @@ export default async function ResetPasswordPage({
         </AuthError>
         <Link
           href="/forgot-password"
-          className="inline-flex text-sm font-medium text-foreground hover:underline"
+          className="inline-flex text-sm font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
         >
           Request a new reset link
         </Link>
@@ -42,7 +42,7 @@ export default async function ResetPasswordPage({
       title="Choose a new password"
       subtitle="Pick something strong that you don't use elsewhere."
       footer={
-        <Link href="/login" className="font-medium text-foreground hover:underline">
+        <Link href="/login" className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
           Back to sign in
         </Link>
       }

@@ -48,7 +48,7 @@ export default async function LoginPage({
       footer={
         <span>
           New to CampusVault?{" "}
-          <Link href="/register" className="font-medium text-foreground hover:underline">
+          <Link href="/register" className="font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
             Create an account
           </Link>
         </span>
