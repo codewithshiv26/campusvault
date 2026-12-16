@@ -1,32 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import {
-  IBM_Plex_Mono,
-  IBM_Plex_Sans,
-  IBM_Plex_Serif,
-} from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { getSession } from "@/lib/session";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Fonts are vendored so production builds never depend on Google Fonts being
+// reachable from the build machine.
+const plexSans = localFont({
+  src: [
+    {
+      path: "./fonts/ibm-plex-sans-400.woff2",
+      weight: "400 600",
+      style: "normal",
+    },
+  ],
   variable: "--font-sans",
   display: "swap",
 });
 
-const plexSerif = IBM_Plex_Serif({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const plexSerif = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-serif-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-serif-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/ibm-plex-serif-600.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-serif",
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const plexMono = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-mono-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-mono-500.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-mono",
   display: "swap",
 });
