@@ -168,6 +168,8 @@ CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit 
 
 Supabase is a normal Postgres 15+ instance behind Prisma, so no code changes are required. The connection string must include `sslmode=require`; without it Prisma fails to connect.
 
+**Use the direct connection string (port 5432).** Supabase's transaction pooler (port 6543) does not support prepared statements, so Prisma migrations fail against it. The session pooler on port 5432 works if a direct connection is not available.
+
 ### 6.3 Cloudinary
 
 1. Create a Cloudinary account; note the cloud name, API key and API secret.
