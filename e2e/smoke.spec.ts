@@ -88,6 +88,40 @@ test.describe("CampusVault smoke", () => {
     await expect(page.getByText(first.title).first()).toBeVisible();
   });
 
+  test("a missing resource shows the catalogue notice", async ({ page }) => {
+    await page.goto("/resources/this-resource-does-not-exist");
+
+    await expect(
+      page.getByRole("heading", { name: /couldn.t find that page/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Browse resources" }),
+    ).toBeVisible();
+  });
+
+  test("the mobile menu opens, closes with Escape and returns focus", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    const trigger = page.getByRole("button", { name: "Open menu" });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+
+    const menu = page.getByRole("navigation", { name: "Mobile navigation" });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Browse" })).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+
+    // Focus returns to the trigger so keyboard users keep their place.
+    await expect(
+      page.getByRole("button", { name: "Open menu" }),
+    ).toBeFocused();
+  });
+
   test("student can sign in, upload a resource and download it", async ({
     page,
   }) => {
