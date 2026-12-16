@@ -12,6 +12,7 @@ Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 - Email/password registration, login, logout, email verification and password reset, plus a resend-verification flow and an in-app change-password page that signs out other devices.
 - Browse resources with filters for **college, branch, semester, subject, type, year and tag**, full-text search, sorting (recent / popular / top-rated / most-downloaded) and pagination.
 - Resource detail page with a PDF/image preview, metadata, description, tags, version history, uploader profile link and related resources.
+- `schema.org` `LearningResource` markup and canonical/Twitter metadata on every resource page, so shared links render a proper card in search results and social posts.
 - Downloads with a server-side download counter, 5-star ratings, like/upvote, bookmarks, comments and abuse reports.
 - Personal dashboard (uploads, downloads, bookmarks, comments, stats), public user profiles and a profile-settings page (name, bio, avatar URL, academic details).
 - Upload flow for PDF, DOC, DOCX, PPT, PPTX, PNG and JPG (max 25 MB by default) with client and server validation.
@@ -30,6 +31,9 @@ Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 - Zod validation on every API body/query, file extension + MIME + magic-byte checks, filename sanitization, and per-IP/per-user in-memory rate limits.
 - Cloudinary direct signed uploads in production (avoids serverless body-size limits); local disk storage is explicitly refused when `NODE_ENV=production`.
 - 2-step Prisma migration history, idempotent demo seed, Vitest unit tests, Playwright smoke tests, CI workflow, Dockerfile, Compose stack and a Vercel deploy script.
+- Cross-request taxonomy cache (10 min, tag-invalidated on admin changes) so the catalogue is not re-queried on every page.
+- Self-hosted IBM Plex font files: production builds never depend on Google Fonts being reachable.
+- Accessibility baseline: skip link, `aria-current` navigation, focus-trapped report dialog, live status messages, reduced-motion support and labelled form errors.
 
 ---
 
@@ -240,12 +244,12 @@ vercel.json              Vercel framework/build/function config
 
 ## 9. Verified build output
 
-Checked on 2026-12-09 against a seeded local PostgreSQL 19 instance:
+Checked on 2026-12-16 against a seeded local PostgreSQL 19 instance:
 
 - `pnpm typecheck` — passes.
 - `pnpm lint` — passes.
-- `pnpm test` — **7 files / 89 tests passed**.
+- `pnpm test` — **10 files / 112 tests passed** (utils, validation, rate limits, password hashing, client API helpers, structured data and the upload payload parser).
 - `pnpm build` — succeeds and emits **44 routes**. Rendering is dynamic, so the build needs **no database connection**; this was verified with an unreachable `DATABASE_URL`.
-- `pnpm test:e2e` — **3 passed** (home page; browse filters keep an applied subject; sign in → upload → download).
+- `pnpm test:e2e` — **5 passed** (home page; browse filters keep an applied subject; missing-record page; mobile menu keyboard behaviour; sign in → upload → download).
 
 A harmless Prisma warning notes that the `package.json#prisma` seed config is deprecated in Prisma 7; the project pins Prisma 6, so it is safe today. CI (`.github/workflows/ci.yml`) repeats typecheck, lint, unit tests, build and Playwright against a disposable Postgres service.
