@@ -122,6 +122,21 @@ test.describe("CampusVault smoke", () => {
     ).toBeFocused();
   });
 
+  test("the filter panel collapses on a phone screen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/resources");
+
+    const fields = page.locator("#filter-fields");
+    await expect(fields).toBeHidden();
+
+    await page.getByRole("button", { name: "Show" }).click();
+    await expect(fields).toBeVisible();
+    await expect(page.getByRole("button", { name: "Apply filters" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Hide" }).click();
+    await expect(fields).toBeHidden();
+  });
+
   test("student can sign in, upload a resource and download it", async ({
     page,
   }) => {
