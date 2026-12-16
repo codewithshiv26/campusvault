@@ -230,7 +230,7 @@ export function ResourceForm({
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       {error ? (
-        <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+        <div className="flex items-start gap-2 rounded-[4px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -238,8 +238,10 @@ export function ResourceForm({
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
-          <section className="space-y-4 rounded-xl border bg-card p-5">
-            <h2 className="text-sm font-semibold">Resource details</h2>
+          <section className="space-y-4 rounded-[4px] border bg-card p-5">
+            <h2 className="border-b pb-2 font-serif text-base font-semibold">
+              Resource details
+            </h2>
             <div className="space-y-1.5">
               <Label htmlFor="title">Title *</Label>
               <Input
@@ -309,8 +311,10 @@ export function ResourceForm({
             </div>
           </section>
 
-          <section className="space-y-4 rounded-xl border bg-card p-5">
-            <h2 className="text-sm font-semibold">Where does it belong?</h2>
+          <section className="space-y-4 rounded-[4px] border bg-card p-5">
+            <h2 className="border-b pb-2 font-serif text-base font-semibold">
+              Where does it belong?
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="collegeId">College *</Label>
@@ -403,8 +407,8 @@ export function ResourceForm({
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-xl border bg-card p-5">
-            <h2 className="text-sm font-semibold">
+          <section className="rounded-[4px] border bg-card p-5">
+            <h2 className="border-b pb-2 font-serif text-base font-semibold">
               {mode === "edit" ? "Replace file (optional)" : "Upload file *"}
             </h2>
             <div className="mt-3">
@@ -420,8 +424,8 @@ export function ResourceForm({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className={cn(
-                  "flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 text-center transition-colors hover:border-indigo-500/50 hover:bg-accent/40",
-                  file ? "border-indigo-500/50 bg-indigo-500/5" : "border-border",
+                  "flex w-full flex-col items-center justify-center gap-2 rounded-[4px] border-2 border-dashed p-6 text-center transition-colors hover:border-brand/50 hover:bg-brand/5",
+                  file ? "border-brand/60 bg-brand/5" : "border-border",
                 )}
               >
                 <UploadCloud className="h-6 w-6 text-muted-foreground" />
@@ -434,8 +438,8 @@ export function ResourceForm({
               </button>
 
               {file ? (
-                <div className="mt-3 flex items-start gap-2 rounded-lg border bg-muted/30 p-3 text-sm">
-                  <FileUp className="mt-0.5 h-4 w-4 shrink-0 text-indigo-500" />
+                <div className="mt-3 flex items-start gap-2 rounded-[4px] border bg-secondary/30 p-3 text-sm">
+                  <FileUp className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{file.name}</p>
                     <p className="text-xs text-muted-foreground">
@@ -462,9 +466,9 @@ export function ResourceForm({
 
               {progress > 0 && progress < 100 ? (
                 <div className="mt-3">
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-muted">
                     <div
-                      className="h-full rounded-full bg-indigo-500 transition-all"
+                      className="h-full rounded-[2px] bg-brand transition-all"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -491,8 +495,10 @@ export function ResourceForm({
             ) : null}
           </section>
 
-          <section className="rounded-xl border bg-card p-5 text-sm">
-            <h2 className="font-semibold">Before you publish</h2>
+          <section className="rounded-[4px] border bg-card p-5 text-sm">
+            <h2 className="border-b pb-2 font-serif text-base font-semibold">
+              Before you publish
+            </h2>
             <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
               <li>• Make sure the paper matches the selected semester.</li>
               <li>• Crop out personal information and phone numbers.</li>

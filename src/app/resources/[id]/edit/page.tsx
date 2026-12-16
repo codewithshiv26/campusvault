@@ -31,14 +31,19 @@ export default async function EditResourcePage({ params }: Context) {
       >
         <ChevronLeft className="h-4 w-4" /> Back to resource
       </Link>
-      <div className="mt-4">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Edit resource
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Fix the metadata or replace the file. Replacing the file creates a new
-          version and keeps the old one downloadable.
-        </p>
+      <div className="mt-4 border-b pb-5">
+        <div className="border-l-2 border-brand pl-4">
+          <p className="font-mono text-[11px] text-muted-foreground">
+            Archive / revise record
+          </p>
+          <h1 className="mt-1 font-serif text-3xl font-semibold tracking-[-0.015em]">
+            Edit resource
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+            Fix the metadata or replace the file. Replacing the file creates a
+            new version and keeps the old one downloadable.
+          </p>
+        </div>
       </div>
 
       <div className="mt-8">
