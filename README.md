@@ -164,8 +164,10 @@ CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit 
 ### 6.2 Supabase (Postgres)
 
 1. Create a Supabase project (or use an existing one).
-2. Open **Project Settings → Database → Connection string** and copy the connection string for the database you created (or the default `postgres` database). It looks like
-   `postgresql://postgres:[PROJECT-PASSWORD]@aws-0-<region>.supabase.co:5432/postgres?sslmode=require`.
+2. Open **Project Settings → Database → Connection string** and copy the connection string for the database you created (or the default `postgres` database). Depending on the project it looks like
+   `postgresql://postgres:[PROJECT-PASSWORD]@db.<project-ref>.supabase.co:5432/postgres?sslmode=require`
+   or, for the newer projects,
+   `postgresql://postgres.<project-ref>:[PROJECT-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require`.
 3. Use it as `DATABASE_URL`. Migrations are applied by `pnpm db:deploy` (or `./deploy.sh`).
 4. Fill the catalogue with the academic structure only — 8 semesters, 3 colleges, 6 branches, 96 subjects and the admin account — using `pnpm db:seed:taxonomy`. This mode never deletes anything, so it is safe on a live database and can be re-run at any time.
 
