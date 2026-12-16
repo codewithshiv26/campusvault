@@ -191,6 +191,17 @@ export async function getTrendingTags(limit = 12) {
  * Every figure describes what a visitor can actually reach, so pending and
  * rejected uploads never inflate the resource, download or contributor totals.
  */
+export async function getResourceTypeCounts(): Promise<Record<string, number>> {
+  const rows = await prisma.resource.groupBy({
+    by: ["type"],
+    where: { status: "APPROVED" },
+    _count: { _all: true },
+  });
+  return Object.fromEntries(
+    rows.map((row) => [row.type, row._count._all]),
+  );
+}
+
 export async function getPlatformStats() {
   const [resources, downloads, subjects, contributors, colleges] =
     await Promise.all([

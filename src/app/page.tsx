@@ -1,20 +1,20 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   BookOpenCheck,
   Download,
   FileSearch,
   GitBranch,
+  Search,
   ShieldCheck,
-  Sparkles,
   Upload,
-  Users,
 } from "lucide-react";
+import { CatalogSpecimen } from "@/components/catalog-specimen";
 import { ResourceCard } from "@/components/resource-card";
 import { Button, buttonVariants } from "@/components/ui";
-import { RESOURCE_TYPES, RESOURCE_TYPE_LABELS } from "@/lib/constants";
+import { RESOURCE_TYPES } from "@/lib/constants";
 import {
   getPlatformStats,
+  getResourceTypeCounts,
   getTrendingTags,
   listResources,
 } from "@/lib/resources";
@@ -23,138 +23,176 @@ import { cn } from "@/lib/utils";
 
 const numberFormat = new Intl.NumberFormat("en-IN");
 
+const FEATURES = [
+  {
+    icon: FileSearch,
+    title: "Search that respects the catalogue",
+    body: "Filter by college, branch, semester, subject, type and exam year. Search titles, descriptions and tags without wading through noise.",
+  },
+  {
+    icon: GitBranch,
+    title: "A file can be corrected",
+    body: "Missing pages or a wrong answer key? Upload a new version and keep the old one on record instead of scattering duplicates.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Reviewed before it goes public",
+    body: "Reports and a moderation queue keep wrong-semester scans and low-quality uploads out of the public shelves.",
+  },
+];
+
 export default async function HomePage() {
   // Resolve the session first: it is a dynamic API and marks the route as
   // dynamic before any database query is issued (important during builds).
   const session = await getSession();
-  const [stats, recent, tags] = await Promise.all([
+  const [stats, recent, tags, typeCounts] = await Promise.all([
     getPlatformStats(),
     listResources({ page: 1, perPage: 6, sort: "newest" }, null),
     getTrendingTags(6),
+    getResourceTypeCounts(),
   ]);
+
+  const specimen = recent.items[0];
 
   return (
     <>
-      <section className="relative overflow-hidden border-b">
-        <div className="pointer-events-none absolute inset-0 grid-pattern opacity-70" />
-        <div className="container relative py-16 sm:py-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-500" />
-              Built by students, for students
-            </span>
-            <h1 className="mt-5 text-balance text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-              Every PYQ. Every note.{" "}
-              <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-fuchsia-400">
-                One search away.
-              </span>
+      <section className="border-b bg-secondary/30">
+        <div className="container grid gap-12 py-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-20">
+          <div className="border-l-2 border-brand pl-5 sm:pl-7">
+            <p className="font-mono text-[11px] text-muted-foreground">
+              {numberFormat.format(stats.resources)} approved records /{" "}
+              {stats.subjects} subjects
+            </p>
+            <h1 className="mt-4 max-w-[13ch] text-balance font-serif text-4xl font-semibold leading-[1.02] tracking-[-0.02em] sm:text-5xl lg:text-[62px]">
+              The papers your seniors wished they had.
             </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-balance text-base text-muted-foreground sm:text-lg">
-              Previous year papers, unit-wise notes, test papers and important
-              questions for every semester — shared, rated and kept up to date
-              by students like you.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+              Previous-year question papers, unit notes, lab files and syllabi
+              for every college, branch and semester. Filed, rated and kept
+              current by the students who use them.
             </p>
 
-            <form
-              action="/resources"
-              method="get"
-              className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-xl border bg-background p-1.5 shadow-sm"
-            >
-              <FileSearch className="ml-2 h-5 w-5 shrink-0 text-muted-foreground" />
-              <input
-                name="q"
-                type="search"
-                placeholder="Try “DBMS PYQ”, “semester 4 notes”, “data structures”…"
-                aria-label="Search resources"
-                className="h-10 min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
-              />
-              <Button type="submit" className="shrink-0">
-                Search
-              </Button>
+            <form action="/resources" method="get" className="mt-7 max-w-xl">
+              <label
+                htmlFor="home-search"
+                className="mb-1.5 block font-mono text-[11px] text-muted-foreground"
+              >
+                Search the archive
+              </label>
+              <div className="flex items-center rounded-[4px] border bg-card p-1 transition-shadow focus-within:ring-2 focus-within:ring-ring">
+                <Search className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" />
+                <input
+                  id="home-search"
+                  name="q"
+                  type="search"
+                  placeholder="Try “DBMS PYQ”, “semester 4 notes”, “data structures”…"
+                  className="h-10 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-muted-foreground"
+                />
+                <Button type="submit" className="shrink-0">
+                  Search
+                </Button>
+              </div>
             </form>
 
             {tags.length > 0 ? (
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-                <span className="text-muted-foreground">Popular:</span>
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs">
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Popular
+                </span>
                 {tags.map((tag) => (
                   <Link
                     key={tag.slug}
                     href={`/resources?tag=${tag.slug}`}
-                    className="rounded-full border bg-background/70 px-2.5 py-1 text-muted-foreground transition-colors hover:border-indigo-500/40 hover:text-foreground"
+                    className="text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-brand"
                   >
                     #{tag.name}
                   </Link>
                 ))}
               </div>
             ) : null}
+
+            <dl className="mt-9 grid max-w-xl grid-cols-2 gap-y-5 border-t pt-5 sm:grid-cols-4 sm:divide-x sm:divide-border">
+              {[
+                { label: "Resources", value: stats.resources },
+                { label: "Downloads", value: stats.downloads },
+                { label: "Subjects", value: stats.subjects },
+                { label: "Contributors", value: stats.contributors },
+              ].map((item) => (
+                <div key={item.label} className="sm:px-4 sm:first:pl-0">
+                  <dt className="font-mono text-[11px] text-muted-foreground">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-0.5 font-serif text-2xl font-semibold tabular-nums">
+                    {numberFormat.format(item.value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <dl className="mx-auto mt-12 grid max-w-3xl grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              { label: "Resources", value: stats.resources },
-              { label: "Downloads", value: stats.downloads },
-              { label: "Subjects", value: stats.subjects },
-              { label: "Contributors", value: stats.contributors },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border bg-background/70 p-4 text-center shadow-sm backdrop-blur"
-              >
-                <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  {item.label}
-                </dt>
-                <dd className="mt-1 text-2xl font-bold tabular-nums">
-                  {numberFormat.format(item.value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {specimen ? (
+            <aside className="lg:pl-4">
+              <CatalogSpecimen resource={specimen} />
+              <p className="mt-3 text-center font-mono text-[11px] text-muted-foreground">
+                One of {numberFormat.format(stats.resources)} records in the vault
+              </p>
+            </aside>
+          ) : null}
         </div>
       </section>
 
-      <section className="container py-12">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="container py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-4">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight">Browse by type</h2>
-            <p className="text-sm text-muted-foreground">
-              Jump straight to what you need today.
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Browse by shelf
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Eight kinds of records, each filed where you would look for it.
             </p>
           </div>
           <Link
             href="/resources"
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+            className="text-sm font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
           >
-            View everything <ArrowRight className="h-4 w-4" />
+            All resources
           </Link>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid gap-x-10 sm:grid-cols-2">
           {RESOURCE_TYPES.slice(0, 8).map((type) => (
             <Link
               key={type.value}
               href={`/resources?type=${type.value}`}
-              className="group rounded-xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-500/40 hover:shadow-md"
+              className="group flex items-center gap-3 border-b py-4 transition-colors hover:bg-secondary/40"
             >
-              <BookOpenCheck className="h-5 w-5 text-indigo-500" />
-              <p className="mt-3 text-sm font-medium">{type.label}</p>
-              <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
-                {type.description}
-              </p>
+              <BookOpenCheck className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-brand" />
+              <div className="min-w-0 flex-1">
+                <p className="font-serif text-base font-medium">{type.label}</p>
+                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                  {type.description}
+                </p>
+              </div>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                {typeCounts[type.value] ?? 0}
+              </span>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="container pb-4">
-        <div className="flex items-end justify-between gap-3">
+      <section className="container pb-14">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-4">
           <div>
-            <h2 className="text-xl font-semibold tracking-tight">Fresh uploads</h2>
-            <p className="text-sm text-muted-foreground">
-              The latest papers and notes from your community.
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Recently filed
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              The latest papers and notes added to the archive.
             </p>
           </div>
           <Link
             href="/resources?sort=newest"
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+            className="text-sm font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
           >
             Browse all
           </Link>
@@ -166,70 +204,46 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container py-16">
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            {
-              icon: FileSearch,
-              title: "Search that actually finds it",
-              body: "Filter by college, branch, semester, subject, type and exam year. Search titles, descriptions and tags.",
-            },
-            {
-              icon: GitBranch,
-              title: "Versioned, not scattered",
-              body: "Corrected a paper or added missing pages? Upload a new version and keep the old one for reference.",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Community moderated",
-              body: "Reports and a moderation queue keep low-quality or wrong-semester uploads out of the vault.",
-            },
-          ].map((feature) => (
-            <div key={feature.title} className="rounded-xl border bg-card p-6">
-              <div className="grid h-10 w-10 place-items-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                <feature.icon className="h-5 w-5" />
+      <section className="border-y bg-card">
+        <div className="container grid gap-8 py-12 md:grid-cols-3">
+          {FEATURES.map((feature) => (
+            <div key={feature.title} className="border-t-2 border-foreground/80 pt-4">
+              <div className="flex items-center gap-2">
+                <feature.icon className="h-4 w-4 text-brand" />
+                <h2 className="font-serif text-lg font-semibold tracking-tight">
+                  {feature.title}
+                </h2>
               </div>
-              <h3 className="mt-4 font-semibold">{feature.title}</h3>
-              <p className="mt-1.5 text-sm text-muted-foreground">{feature.body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {feature.body}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="container pb-16">
-        <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-12 text-white sm:px-12">
-          <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <section className="container py-14">
+        <div className="border-t-4 border-brand bg-foreground px-6 py-10 text-background sm:px-10">
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              <h2 className="font-serif text-3xl font-semibold tracking-tight">
                 Got notes your batch needs?
               </h2>
-              <p className="mt-2 text-white/85">
+              <p className="mt-3 text-sm leading-relaxed text-background/70">
                 Upload a PDF, tag it correctly and help hundreds of juniors.
-                Every contribution earns reputation and saves someone a night
-                before exams.
+                Every upload is reviewed before it joins the public shelves.
               </p>
-              <div className="mt-5 flex flex-wrap gap-2 text-sm">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
-                  <Upload className="h-3.5 w-3.5" /> One-click upload
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
-                  <Download className="h-3.5 w-3.5" /> Every download counted
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
-                  <Users className="h-3.5 w-3.5" /> Community rated
-                </span>
-              </div>
             </div>
-            <div className="flex shrink-0 gap-3">
+            <div className="flex shrink-0 flex-wrap gap-3">
               {session ? (
                 <Link
                   href="/resources/new"
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "bg-white text-indigo-700 hover:bg-white/90",
+                    "bg-background text-foreground hover:bg-background/90",
                   )}
                 >
-                  Upload a resource
+                  <Upload className="h-4 w-4" /> Upload a resource
                 </Link>
               ) : (
                 <>
@@ -237,41 +251,34 @@ export default async function HomePage() {
                     href="/register"
                     className={cn(
                       buttonVariants({ size: "lg" }),
-                      "bg-white text-indigo-700 hover:bg-white/90",
+                      "bg-background text-foreground hover:bg-background/90",
                     )}
                   >
-                    Create free account
+                    Create an account
                   </Link>
                   <Link
                     href="/resources"
                     className={cn(
                       buttonVariants({ variant: "outline", size: "lg" }),
-                      "border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white",
+                      "border-background/40 bg-transparent text-background hover:bg-background/10 hover:text-background",
                     )}
                   >
-                    Browse
+                    Browse the archive
                   </Link>
                 </>
               )}
             </div>
           </div>
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-fuchsia-300/20 blur-2xl" />
-        </div>
-      </section>
-
-      <section className="container pb-20">
-        <div className="rounded-xl border bg-card p-6">
-          <h2 className="text-sm font-semibold">Resource types in the vault</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {RESOURCE_TYPES.map((type) => (
-              <span
-                key={type.value}
-                className="rounded-full border px-3 py-1 text-xs text-muted-foreground"
-              >
-                {RESOURCE_TYPE_LABELS[type.value]}
-              </span>
-            ))}
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-background/15 pt-4 font-mono text-[11px] text-background/60">
+            <span className="flex items-center gap-1.5">
+              <Upload className="h-3.5 w-3.5" /> One file per upload
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Download className="h-3.5 w-3.5" /> Downloads counted
+            </span>
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5" /> Reviewed by staff
+            </span>
           </div>
         </div>
       </section>
