@@ -123,6 +123,7 @@ Copy `.env.example` to `.env` (local) or `.env.deploy` (deploy script). Never co
 | `pnpm db:seed` | Load demo data (**destructive**) |
 | `pnpm db:seed:taxonomy` | Create only semesters, colleges, branches, subjects and the admin account (**never deletes**) |
 | `pnpm db:reset` | Reset the local database |
+| `pnpm env:check` | Check the environment: database reachable, migrations applied, storage and mail configured (never prints secrets) |
 
 CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit tests, a production build and Playwright against a Postgres service. Playwright browsers need `pnpm exec playwright install --with-deps chromium` on a fresh machine.
 
@@ -170,6 +171,7 @@ CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit 
    `postgresql://postgres.<project-ref>:[PROJECT-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require`.
 3. Use it as `DATABASE_URL`. Migrations are applied by `pnpm db:deploy` (or `./deploy.sh`).
 4. Fill the catalogue with the academic structure only — 8 semesters, 3 colleges, 6 branches, 96 subjects and the admin account — using `pnpm db:seed:taxonomy`. This mode never deletes anything, so it is safe on a live database and can be re-run at any time.
+5. Run `pnpm env:check`. It confirms the connection string works, the migrations are applied and the storage and mail settings are complete — without printing a single secret.
 
 Supabase is a normal Postgres 15+ instance behind Prisma, so no code changes are required. The connection string must include `sslmode=require`; without it Prisma fails to connect.
 

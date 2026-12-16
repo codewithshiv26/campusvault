@@ -18,6 +18,7 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:taxonomy": "tsx prisma/seed.ts --taxonomy-only",
+    "env:check": "tsx scripts/check-env.ts",
     "db:reset": "prisma migrate reset --force",
     "postinstall": "prisma generate"
   },
