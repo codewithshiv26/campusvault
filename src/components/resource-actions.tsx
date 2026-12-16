@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Bookmark,
@@ -68,8 +68,58 @@ export function ResourceActions({
   const [busy, setBusy] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const reportTriggerRef = useRef<HTMLButtonElement>(null);
+  const reportDialogRef = useRef<HTMLDivElement>(null);
 
   const loginHref = `/login?next=${encodeURIComponent(`/resources/${resourceId}`)}`;
+
+  // Treat the report form as a real modal: trap focus, close on Escape, keep the
+  // page behind it from scrolling and return focus to the trigger afterwards.
+  useEffect(() => {
+    if (!reportOpen) return;
+    const dialog = reportDialogRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const focusable = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), select, textarea, input, [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+    focusable()[0]?.focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeReport();
+        return;
+      }
+      if (event.key !== "Tab" || !dialog) return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [reportOpen]);
+
+  function closeReport() {
+    setReportOpen(false);
+    reportTriggerRef.current?.focus();
+  }
 
   async function download() {
     if (!isAuthenticated) {
@@ -237,6 +287,7 @@ export function ResourceActions({
               disabled={busy === "rate"}
               className="rounded-[2px] p-0.5 transition-colors hover:bg-muted disabled:opacity-50"
               aria-label={`Rate ${value} out of 5`}
+              aria-pressed={userRating === value}
             >
               <Star
                 className={cn(
@@ -284,6 +335,7 @@ export function ResourceActions({
       </div>
 
       <Button
+        ref={reportTriggerRef}
         variant="ghost"
         className="w-full justify-start text-muted-foreground"
         onClick={() => {
@@ -343,25 +395,30 @@ export function ResourceActions({
 
       {reportOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Report resource"
+          aria-labelledby="report-resource-title"
           onClick={(event) => {
-            if (event.target === event.currentTarget) setReportOpen(false);
+            if (event.target === event.currentTarget) closeReport();
           }}
         >
-          <div className="w-full max-w-md rounded-[6px] border bg-background p-5 shadow-2xl">
+          <div
+            ref={reportDialogRef}
+            className="w-full max-w-md rounded-[6px] border bg-background p-5 shadow-2xl"
+          >
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="font-semibold">Report this resource</h2>
+                <h2 id="report-resource-title" className="font-serif text-lg font-semibold">
+                  Report this resource
+                </h2>
                 <p className="text-sm text-muted-foreground">
                   Tell us what&apos;s wrong. Moderators will review it.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setReportOpen(false)}
+                onClick={closeReport}
                 className="text-muted-foreground hover:text-foreground"
                 aria-label="Close"
               >
@@ -380,7 +437,7 @@ export function ResourceActions({
                     details: form.get("details") || undefined,
                   });
                   toast.success("Thanks — our moderators will take a look.");
-                  setReportOpen(false);
+                  closeReport();
                 } catch (error) {
                   toast.error(
                     error instanceof Error ? error.message : "Report failed.",
@@ -412,7 +469,7 @@ export function ResourceActions({
               <div className="flex justify-end gap-2">
                 <Button
                   variant="ghost"
-                  onClick={() => setReportOpen(false)}
+                  onClick={closeReport}
                   disabled={busy === "report"}
                 >
                   Cancel
