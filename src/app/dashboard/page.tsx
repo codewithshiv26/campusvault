@@ -113,7 +113,7 @@ export default async function DashboardPage() {
 
       <section className="mt-10">
         <div className="flex items-end justify-between gap-3">
-          <div>
+          <div className="flex-1">
             <h2 className="flex items-baseline gap-2 border-b pb-2 font-serif text-xl font-semibold">
               <FileText className="h-4 w-4 self-center text-brand" /> My uploads
             </h2>
@@ -197,7 +197,7 @@ export default async function DashboardPage() {
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px]">
         <section>
           <div className="flex items-end justify-between gap-3">
-            <div>
+            <div className="flex-1">
               <h2 className="flex items-baseline gap-2 border-b pb-2 font-serif text-xl font-semibold">
                 <Bookmark className="h-4 w-4 self-center text-brand" /> Saved
                 resources
