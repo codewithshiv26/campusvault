@@ -112,7 +112,11 @@ export default async function ResourcesPage({
               </p>
             ) : null}
 
-            <div className="mb-5 flex flex-wrap items-center gap-2 text-sm">
+            <div
+              role="group"
+              aria-label="Active filters"
+              className="mb-5 flex flex-wrap items-center gap-2 text-sm"
+            >
               {query.q ? (
                 <Badge variant="secondary">Search: {query.q}</Badge>
               ) : null}

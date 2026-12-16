@@ -38,7 +38,7 @@ test.describe("CampusVault smoke", () => {
     await page.goto("/");
     await expect(
       page.getByRole("heading", {
-        name: /Every PYQ\. Every note\.\s*One search away\./,
+        name: "The papers your seniors wished they had.",
       }),
     ).toBeVisible();
     await expect(page.getByRole("link", { name: "Browse" }).first()).toBeVisible();
@@ -46,7 +46,7 @@ test.describe("CampusVault smoke", () => {
     await page.getByRole("link", { name: "Browse" }).first().click();
     await expect(page).toHaveURL(/\/resources/);
     await expect(
-      page.getByRole("heading", { name: "Browse resources" }),
+      page.getByRole("heading", { name: "Browse the archive" }),
     ).toBeVisible();
   });
 
@@ -81,7 +81,9 @@ test.describe("CampusVault smoke", () => {
     const applied = new URL(page.url()).searchParams.getAll("subject");
     expect(applied).toEqual([subject.id]);
     await expect(
-      page.getByText(`${subject.code} · ${subject.name}`, { exact: true }),
+      page
+      .getByRole("group", { name: "Active filters" })
+      .getByText(`${subject.code} / ${subject.name}`, { exact: true }),
     ).toBeVisible();
     await expect(page.getByText(first.title).first()).toBeVisible();
   });
