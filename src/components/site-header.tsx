@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Bookmark,
-  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -33,6 +32,18 @@ const NAV = [
   { href: "/bookmarks", label: "Bookmarks", icon: Bookmark },
 ];
 
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/resources") {
+    return (
+      pathname === "/resources" ||
+      (pathname.startsWith("/resources/") &&
+        pathname !== "/resources/new" &&
+        !pathname.endsWith("/edit"))
+    );
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function SiteHeader({ user }: { user: HeaderUser | null }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -57,36 +68,41 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
       <div className="container flex h-16 items-center gap-3">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <GraduationCap className="h-5 w-5" />
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="grid h-9 w-9 place-items-center rounded-[3px] bg-foreground font-serif text-[17px] font-semibold leading-none text-background">
+            CV
           </span>
-          <span className="text-base tracking-tight">CampusVault</span>
+          <span className="font-serif text-[19px] font-semibold tracking-tight">
+            CampusVault
+          </span>
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 md:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-                (pathname === item.href ||
-                  (item.href !== "/resources" && pathname.startsWith(`${item.href}/`))) &&
-                  "bg-accent text-foreground",
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav className="ml-5 hidden items-center gap-0.5 md:flex">
+          {NAV.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                  active &&
+                    "text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-brand",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           {isStaff ? (
             <Link
               href="/admin"
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-                pathname.startsWith("/admin") && "bg-accent text-foreground",
+                "relative flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+                pathname.startsWith("/admin") &&
+                  "text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-brand",
               )}
             >
               <Shield className="h-3.5 w-3.5" /> Admin
@@ -105,7 +121,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
               </Link>
               <Link
                 href={`/profile/${user.id}`}
-                className="hidden items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm transition-colors hover:bg-accent sm:flex"
+                className="hidden items-center gap-2 rounded-[4px] border bg-card py-1 pl-1 pr-3 text-sm transition-colors hover:border-foreground/30 sm:flex"
                 title={user.email}
               >
                 {user.avatarUrl ? (
@@ -116,7 +132,7 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                     className="h-7 w-7 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-indigo-500/15 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="grid h-7 w-7 place-items-center rounded-[2px] bg-secondary font-mono text-[11px] font-semibold text-foreground">
                     {initials(user.name)}
                   </span>
                 )}
@@ -173,7 +189,11 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
+                className={cn(
+                  "flex items-center gap-2 border-l-2 border-transparent px-3 py-2.5 text-sm font-medium hover:bg-secondary/60",
+                  isActive(pathname, item.href) &&
+                    "border-brand bg-secondary/60 text-foreground",
+                )}
               >
                 {item.icon ? <item.icon className="h-4 w-4" /> : null}
                 {item.label}
@@ -182,7 +202,11 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
             {isStaff ? (
               <Link
                 href="/admin"
-                className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
+                className={cn(
+                  "flex items-center gap-2 border-l-2 border-transparent px-3 py-2.5 text-sm font-medium hover:bg-secondary/60",
+                  pathname.startsWith("/admin") &&
+                    "border-brand bg-secondary/60 text-foreground",
+                )}
               >
                 <Shield className="h-4 w-4" /> Admin
               </Link>
@@ -192,20 +216,20 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
               <>
                 <Link
                   href={`/profile/${user.id}`}
-                  className="rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
+                  className="rounded-[3px] px-3 py-2.5 text-sm font-medium hover:bg-secondary/60"
                 >
                   {user.name}
                 </Link>
                 <Link
                   href="/settings/profile"
-                  className="rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
+                  className="rounded-[3px] px-3 py-2.5 text-sm font-medium hover:bg-secondary/60"
                 >
                   Profile settings
                 </Link>
                 <button
                   type="button"
                   onClick={logout}
-                  className="flex items-center gap-2 rounded-md px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-accent"
+                  className="flex items-center gap-2 rounded-[3px] px-3 py-2.5 text-left text-sm font-medium text-muted-foreground hover:bg-secondary/60"
                 >
                   <LogOut className="h-4 w-4" /> Sign out
                 </button>
@@ -214,13 +238,13 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
               <>
                 <Link
                   href="/login"
-                  className="rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
+                  className="rounded-[3px] px-3 py-2.5 text-sm font-medium hover:bg-secondary/60"
                 >
                   Sign in
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
+                  className="rounded-[3px] px-3 py-2.5 text-sm font-medium hover:bg-secondary/60"
                 >
                   Create account
                 </Link>
