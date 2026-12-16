@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { MessageSquare, Send, Trash2 } from "lucide-react";
-import { Button, EmptyState, Textarea } from "@/components/ui";
+import { Button, EmptyState, Label, Textarea } from "@/components/ui";
 import { apiFetch, postJson } from "@/lib/client";
 import { formatDate, initials } from "@/lib/utils";
 
@@ -86,7 +86,11 @@ export function ResourceComments({
 
       {isAuthenticated ? (
         <form onSubmit={submit} className="space-y-2">
+          <Label htmlFor="comment-body" className="sr-only">
+            Add a note to the discussion
+          </Label>
           <Textarea
+            id="comment-body"
             value={body}
             onChange={(event) => setBody(event.target.value)}
             placeholder="Ask a doubt, point out a mistake, or thank the uploader…"

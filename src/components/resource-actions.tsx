@@ -278,7 +278,11 @@ export function ResourceActions({
             {ratingCount > 0 ? `${rating.toFixed(1)} · ${ratingCount}` : "No ratings"}
           </span>
         </div>
-        <div className="mt-2 flex items-center gap-1">
+        <div
+          role="group"
+          aria-label="Rate this record"
+          className="mt-2 flex items-center gap-1"
+        >
           {[1, 2, 3, 4, 5].map((value) => (
             <button
               key={value}

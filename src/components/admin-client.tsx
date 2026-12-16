@@ -396,12 +396,15 @@ export function AdminConsole({
           <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
+                <caption className="sr-only">
+                  Students, their upload counts and their current roles
+                </caption>
                 <thead className="border-b font-mono text-[10px] text-muted-foreground">
                   <tr>
-                    <th className="px-2 py-2">Student</th>
-                    <th className="px-2 py-2">Uploads</th>
-                    <th className="px-2 py-2">Joined</th>
-                    <th className="px-2 py-2">Role</th>
+                    <th scope="col" className="px-2 py-2">Student</th>
+                    <th scope="col" className="px-2 py-2">Uploads</th>
+                    <th scope="col" className="px-2 py-2">Joined</th>
+                    <th scope="col" className="px-2 py-2">Role</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -423,6 +426,7 @@ export function AdminConsole({
                             value={user.role}
                             onChange={(event) => updateRole(user.id, event.target.value)}
                             disabled={busy === user.id || user.id === currentUserId}
+                            aria-label={`Role for ${user.name}`}
                             className="h-8 rounded-[3px] border border-input bg-card px-2 text-xs"
                           >
                             <option value="STUDENT">Student</option>
