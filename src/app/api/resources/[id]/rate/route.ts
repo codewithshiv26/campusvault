@@ -2,6 +2,7 @@ import { AppError } from "@/lib/errors";
 import { apiUser, handleError, ok, readJson } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { ratingSchema } from "@/lib/validation";
+import { rateLimit, rateLimitKey } from "@/lib/rate-limit";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -50,6 +51,18 @@ export async function POST(request: Request, { params }: Context) {
   try {
     const session = await apiUser();
     const { id } = await params;
+
+    // Ratings are stored one per user, but the endpoint can be hammered to
+    // keep the aggregate moving. Cap the write rate like the other actions.
+    const limit = rateLimit(rateLimitKey(request, "rate"), 60, 60 * 60 * 1000);
+    if (!limit.ok) {
+      throw new AppError(
+        "You are rating too quickly. Please slow down.",
+        429,
+        "RATE_LIMITED",
+      );
+    }
+
     const input = await readJson(request, ratingSchema);
 
     const resource = await prisma.resource.findUnique({
