@@ -60,10 +60,11 @@ cp .env.example .env
 pnpm install --frozen-lockfile
 pnpm prisma migrate deploy     # or `pnpm db:migrate` while developing
 pnpm db:seed                   # optional demo data; deletes existing rows
+pnpm db:seed:taxonomy          # taxonomy + admin only; never deletes rows
 pnpm dev                       # http://localhost:3000
 ```
 
-> The seed is **destructive**: it deletes existing users, resources and taxonomy before inserting demo data. Never run it against a database you care about.
+> `pnpm db:seed` is **destructive**: it deletes existing users, resources and taxonomy before inserting demo data. Never run it against a database you care about. `pnpm db:seed:taxonomy` is the safe alternative - it only creates the academic structure and the admin account.
 
 ### Demo accounts (after seeding)
 
@@ -117,6 +118,7 @@ Copy `.env.example` to `.env` (local) or `.env.deploy` (deploy script). Never co
 | `pnpm db:migrate` | Create/apply a development migration |
 | `pnpm db:deploy` | Apply committed migrations (production) |
 | `pnpm db:seed` | Load demo data (**destructive**) |
+| `pnpm db:seed:taxonomy` | Create only semesters, colleges, branches, subjects and the admin account (**never deletes**) |
 | `pnpm db:reset` | Reset the local database |
 
 CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit tests, a production build and Playwright against a Postgres service. Playwright browsers need `pnpm exec playwright install --with-deps chromium` on a fresh machine.
@@ -162,6 +164,7 @@ CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit 
 2. Open **Project Settings → Database → Connection string** and copy the connection string for the database you created (or the default `postgres` database). It looks like
    `postgresql://postgres:[PROJECT-PASSWORD]@aws-0-<region>.supabase.co:5432/postgres?sslmode=require`.
 3. Use it as `DATABASE_URL`. Migrations are applied by `pnpm db:deploy` (or `./deploy.sh`).
+4. Fill the catalogue with the academic structure only — 8 semesters, 3 colleges, 6 branches, 96 subjects and the admin account — using `pnpm db:seed:taxonomy`. This mode never deletes anything, so it is safe on a live database and can be re-run at any time.
 
 Supabase is a normal Postgres 15+ instance behind Prisma, so no code changes are required. The connection string must include `sslmode=require`; without it Prisma fails to connect.
 

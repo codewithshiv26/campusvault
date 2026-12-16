@@ -206,6 +206,16 @@ const STUDENT_PASSWORD = "Password@123";
 /*                                    Seed                                    */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * `pnpm db:seed` replaces everything with the demo dataset.
+ *
+ * `pnpm db:seed:taxonomy` only creates the academic structure (semesters,
+ * colleges, branches, subjects) and the admin account. It never deletes
+ * anything, so it is safe to run against a live database - for example a
+ * fresh Supabase project that is about to receive the first real upload.
+ */
+const TAXONOMY_ONLY = process.argv.includes("--taxonomy-only");
+
 async function clean() {
   await prisma.resourceTag.deleteMany();
   await prisma.report.deleteMany();
@@ -235,7 +245,138 @@ async function clean() {
   );
 }
 
+/**
+ * Creates (or updates) the academic structure without touching any other
+ * record. Every step is an upsert, so running it twice changes nothing.
+ */
+async function seedTaxonomy() {
+  const semesters = [];
+  for (let number = 1; number <= 8; number += 1) {
+    semesters.push(
+      await prisma.semester.upsert({
+        where: { number },
+        update: { label: `Semester ${number}` },
+        create: { number, label: `Semester ${number}` },
+      }),
+    );
+  }
+
+  const collegeRecords = [];
+  for (const college of COLLEGES) {
+    const record = await prisma.college.upsert({
+      where: { slug: college.slug },
+      update: { name: college.name, city: college.city },
+      create: { name: college.name, slug: college.slug, city: college.city },
+    });
+
+    const branches = [];
+    for (const branch of college.branches) {
+      branches.push(
+        await prisma.branch.upsert({
+          where: {
+            collegeId_code: { collegeId: record.id, code: branch.code },
+          },
+          update: { name: branch.name },
+          create: {
+            collegeId: record.id,
+            name: branch.name,
+            code: branch.code,
+          },
+        }),
+      );
+    }
+    collegeRecords.push({ ...record, branches });
+  }
+
+  let subjectCount = 0;
+  for (const college of collegeRecords) {
+    for (const branch of college.branches) {
+      const templates = SUBJECT_TEMPLATES[branch.code] ?? SUBJECT_TEMPLATES.CSE;
+      for (const [index, name] of templates.entries()) {
+        const semester = semesters[Math.floor(index / 2)];
+        const code = `${branch.code}${Math.floor(index / 2) + 1}${(index % 2) + 1}`;
+        await prisma.subject.upsert({
+          where: {
+            branchId_semesterId_code: {
+              branchId: branch.id,
+              semesterId: semester.id,
+              code,
+            },
+          },
+          update: { name },
+          create: {
+            branchId: branch.id,
+            semesterId: semester.id,
+            name,
+            code,
+            credits: 3 + (index % 2),
+          },
+        });
+        subjectCount += 1;
+      }
+    }
+  }
+
+  return { collegeRecords, semesters, subjectCount };
+}
+
+/**
+ * Makes sure the administrator account exists. The password is only set when
+ * the account is created, so re-running the taxonomy seed never resets a
+ * password somebody already changed.
+ */
+async function ensureAdmin(
+  collegeRecords: { id: string; branches: { id: string }[] }[],
+  semesters: { id: string }[],
+) {
+  const adminEmail =
+    process.env.SEED_ADMIN_EMAIL?.toLowerCase() ?? "admin@campusvault.app";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "Admin@12345";
+
+  const existing = await prisma.user.findUnique({
+    where: { email: adminEmail },
+    select: { id: true },
+  });
+  if (existing) {
+    return { adminEmail, adminPassword, created: false };
+  }
+
+  const college = collegeRecords[0];
+  const branch = college.branches[0];
+  await prisma.user.create({
+    data: {
+      name: "CampusVault Admin",
+      email: adminEmail,
+      passwordHash: await bcrypt.hash(adminPassword, 10),
+      role: "ADMIN",
+      emailVerified: new Date(),
+      collegeId: college.id,
+      branchId: branch.id,
+      semesterId: semesters[semesters.length - 1].id,
+    },
+  });
+  return { adminEmail, adminPassword, created: true };
+}
+
 async function main() {
+  if (TAXONOMY_ONLY) {
+    console.log("🌱 Seeding taxonomy only (no demo resources or users)...");
+    const { collegeRecords, semesters, subjectCount } = await seedTaxonomy();
+    const admin = await ensureAdmin(collegeRecords, semesters);
+
+    console.log(`  • ${semesters.length} semesters`);
+    console.log(`  • ${collegeRecords.length} colleges`);
+    console.log(
+      `  • ${collegeRecords.reduce((sum, college) => sum + college.branches.length, 0)} branches`,
+    );
+    console.log(`  • ${subjectCount} subjects`);
+    console.log(
+      `  • admin ${admin.adminEmail} ${admin.created ? "created" : "already existed"}`,
+    );
+    console.log("\n✅ Taxonomy seed complete. Nothing was deleted.\n");
+    return;
+  }
+
   console.log("🌱 Seeding CampusVault...");
   await clean();
 
