@@ -7,7 +7,15 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/dashboard", "/bookmarks", "/admin", "/api/", "/profile/"],
+        disallow: [
+          "/dashboard",
+          "/bookmarks",
+          "/admin",
+          "/settings",
+          "/resources/new",
+          "/api/",
+          "/profile/",
+        ],
       },
     ],
     host: base,

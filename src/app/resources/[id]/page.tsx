@@ -28,6 +28,10 @@ import { canManageResource, getResourceDetail } from "@/lib/resources";
 import { isStaff } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatBytes, formatDate, initials, truncate } from "@/lib/utils";
+import {
+  buildLearningResourceJsonLd,
+  serializeJsonLd,
+} from "@/lib/structured-data";
 
 type Context = { params: Promise<{ id: string }> };
 
@@ -107,42 +111,14 @@ export default async function ResourceDetailPage({ params }: Context) {
 
   // Structured data helps search engines show the course, semester and type
   // alongside the result instead of treating an upload as an anonymous file.
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "LearningResource",
-    name: resource.title,
-    description: resource.description,
-    url: `/resources/${resource.id}`,
-    learningResourceType: resource.type,
-    educationalLevel: `Semester ${resource.semester.number}`,
-    about: {
-      "@type": "Course",
-      name: resource.subject.name,
-      courseCode: resource.subject.code,
-    },
-    datePublished: resource.createdAt.toISOString(),
-    dateModified: resource.updatedAt.toISOString(),
-    inLanguage: "en",
-    isAccessibleForFree: true,
-    ...(resource.ratingCount > 0
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: Number(resource.ratingAvg.toFixed(1)),
-            ratingCount: resource.ratingCount,
-            bestRating: 5,
-            worstRating: 1,
-          },
-        }
-      : {}),
-  };
+  const structuredData = buildLearningResourceJsonLd(resource);
 
   return (
     <div className="container py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          __html: serializeJsonLd(structuredData),
         }}
       />
       <nav className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
