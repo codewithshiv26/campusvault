@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ------------------------------------------------------------------------------
-# CampusVault production deploy script (Neon + Cloudinary + Vercel)
+# CampusVault production deploy script (Neon/Supabase + Cloudinary + Vercel)
 #
 # This script does REAL work: it migrates your production Postgres database,
 # pushes environment variables to Vercel, and triggers a production deployment.
-# It does NOT create Neon or Cloudinary accounts for you — those require a
+# It does NOT create Neon/Supabase or Cloudinary accounts for you — those require a
 # browser login. Create them once, then export the values below.
 #
 # Usage:
@@ -13,7 +13,7 @@
 #   ./deploy.sh
 #
 # Required environment variables:
-#   DATABASE_URL            Neon pooled or direct connection string (sslmode=require)
+#   DATABASE_URL            Neon/Supabase pooled or direct connection string (sslmode=require)
 #   SESSION_SECRET          >= 32 random characters  (openssl rand -base64 48)
 #   NEXT_PUBLIC_APP_URL     https://your-app.vercel.app
 #   CLOUDINARY_CLOUD_NAME
@@ -65,7 +65,7 @@ fi
 
 case "$DATABASE_URL" in
   *sslmode=require*) : ;;
-  *) red "WARNING: DATABASE_URL does not contain sslmode=require. Neon requires SSL in production." ;;
+  *) red "WARNING: DATABASE_URL does not contain sslmode=require. Managed Postgres (Neon/Supabase) requires SSL in production." ;;
 esac
 
 if [ "${STORAGE_DRIVER:-cloudinary}" != "cloudinary" ]; then

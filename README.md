@@ -79,7 +79,7 @@ Copy `.env.example` to `.env` (local) or `.env.deploy` (deploy script). Never co
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | yes | local Postgres URL | Prisma connection string. Use `?sslmode=require` for Neon. |
+| `DATABASE_URL` | yes | local Postgres URL | Prisma connection string. Use `?sslmode=require` for Neon or Supabase. |
 | `NEXT_PUBLIC_APP_URL` | yes | `http://localhost:3000` | Public base URL used in emailed links. No trailing slash. |
 | `SESSION_SECRET` | yes (≥32 chars) | dev placeholder | Signs session JWTs. Generate with `openssl rand -base64 48`. |
 | `STORAGE_DRIVER` | yes | `local` | `local` for development only; **`cloudinary` is enforced in production**. |
@@ -143,7 +143,7 @@ CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit 
 
 ## 6. Production deployment
 
-> **Honest status:** the application is deploy-ready, but **no live Neon / Cloudinary / Vercel account was created or deployed from this environment**. The steps below are the manual actions required with real credentials. `deploy.sh` performs real work (migrations + Vercel env sync + production deploy) once you provide those credentials; it does not sign up for services on your behalf.
+> **Honest status:** the application is deploy-ready, but **no live Neon / Supabase / Cloudinary / Vercel account was created or deployed from this environment**. The steps below are the manual actions required with real credentials. `deploy.sh` performs real work (migrations + Vercel env sync + production deploy) once you provide those credentials; it does not sign up for services on your behalf.
 
 ### 6.1 Neon (Postgres)
 
@@ -152,13 +152,22 @@ CI (`.github/workflows/ci.yml`) runs migrations, seeding, typecheck, lint, unit 
    `postgresql://USER:PASSWORD@ep-xxx-pooler.region.aws.neon.tech/campusvault?sslmode=require`.
 3. Use it as `DATABASE_URL`. Migrations are applied by `deploy.sh` (or `pnpm db:deploy` manually).
 
-### 6.2 Cloudinary
+### 6.2 Supabase (Postgres)
+
+1. Create a Supabase project (or use an existing one).
+2. Open **Project Settings → Database → Connection string** and copy the connection string for the database you created (or the default `postgres` database). It looks like
+   `postgresql://postgres:[PROJECT-PASSWORD]@aws-0-<region>.supabase.co:5432/postgres?sslmode=require`.
+3. Use it as `DATABASE_URL`. Migrations are applied by `pnpm db:deploy` (or `./deploy.sh`).
+
+Supabase is a normal Postgres 15+ instance behind Prisma, so no code changes are required. The connection string must include `sslmode=require`; without it Prisma fails to connect.
+
+### 6.3 Cloudinary
 
 1. Create a Cloudinary account; note the cloud name, API key and API secret.
 2. Set `STORAGE_DRIVER=cloudinary` plus the three credentials and `CLOUDINARY_UPLOAD_FOLDER`.
 3. Uploads go directly from the browser to Cloudinary using a short-lived signature from `/api/upload/sign`; the API secret never reaches the client.
 
-### 6.3 Vercel
+### 6.4 Vercel
 
 **Automated (recommended):** fill `.env.deploy` from `.env.deploy.example`, then:
 
@@ -180,7 +189,7 @@ The script checks required variables, runs `pnpm install --frozen-lockfile`, `pr
 
 **Post-deploy checklist:** load the site over HTTPS; register and sign in; upload a PDF and confirm it appears in Cloudinary; download it and confirm the counter increments; sign in as the admin and check the moderation queue; configure real SMTP so verification/reset emails are delivered.
 
-### 6.4 Self-hosted / Docker
+### 6.5 Self-hosted / Docker
 
 `Dockerfile` is multi-stage and uses Next.js `output: "standalone"`. `docker-compose.yml` defines Postgres, a one-shot migration service, the app and an optional seed profile:
 
@@ -220,7 +229,7 @@ e2e/                     Playwright smoke test
 tests/                   Vitest unit tests
 Dockerfile               multi-stage standalone production image
 docker-compose.yml       db + migrate + app + optional seed
-deploy.sh                Neon/Cloudinary/Vercel deploy helper
+deploy.sh                Neon/Supabase/Cloudinary/Vercel deploy helper
 vercel.json              Vercel framework/build/function config
 .github/workflows/ci.yml full CI pipeline
 .env.example             local env template
