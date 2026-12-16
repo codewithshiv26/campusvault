@@ -4,44 +4,49 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 4%;
+    /* Cool reading-room paper, deep ink and a single oxblood stamp accent. */
+    --background: 204 18% 96%;
+    --foreground: 200 28% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 4%;
-    --primary: 240 6% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 6% 10%;
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
-    --accent: 240 5% 96%;
-    --accent-foreground: 240 6% 10%;
-    --destructive: 0 72% 51%;
+    --card-foreground: 200 28% 13%;
+    --primary: 352 47% 34%;
+    --primary-foreground: 40 33% 97%;
+    --secondary: 205 17% 92%;
+    --secondary-foreground: 200 28% 13%;
+    --muted: 205 16% 93%;
+    --muted-foreground: 204 10% 38%;
+    --accent: 205 20% 89%;
+    --accent-foreground: 200 28% 13%;
+    --destructive: 0 62% 42%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 240 5% 65%;
-    --radius: 0.75rem;
+    --border: 205 16% 83%;
+    --input: 205 16% 78%;
+    --ring: 352 47% 38%;
+    --brand: 352 47% 34%;
+    --brand-foreground: 40 33% 97%;
+    --radius: 0.375rem;
   }
 
   .dark {
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
-    --card: 240 8% 6%;
-    --card-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 6% 10%;
-    --secondary: 240 4% 14%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 4% 14%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 4% 16%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 63% 45%;
+    --background: 200 24% 7%;
+    --foreground: 205 15% 91%;
+    --card: 200 21% 9%;
+    --card-foreground: 205 15% 91%;
+    --primary: 352 55% 58%;
+    --primary-foreground: 200 28% 8%;
+    --secondary: 200 16% 13%;
+    --secondary-foreground: 205 15% 91%;
+    --muted: 200 15% 14%;
+    --muted-foreground: 205 10% 63%;
+    --accent: 200 16% 16%;
+    --accent-foreground: 205 15% 91%;
+    --destructive: 0 58% 52%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 4% 16%;
-    --input: 240 4% 18%;
-    --ring: 240 5% 45%;
+    --border: 200 14% 19%;
+    --input: 200 14% 24%;
+    --ring: 352 55% 58%;
+    --brand: 352 55% 58%;
+    --brand-foreground: 200 28% 8%;
   }
 
   * {
@@ -54,11 +59,22 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+    font-feature-settings: "kern" 1, "liga" 1;
   }
 
   ::selection {
-    @apply bg-indigo-500/20;
+    @apply bg-brand/20;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 }
 
@@ -67,12 +83,23 @@
     text-wrap: balance;
   }
 
-  .grid-pattern {
-    background-image:
-      linear-gradient(to right, hsl(var(--border) / 0.5) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--border) / 0.5) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  /* A faint ruled-paper fill for empty file records. */
+  .paper-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      hsl(var(--border) / 0.55) 27px,
+      hsl(var(--border) / 0.55) 28px
+    );
+  }
+
+  /* Dotted leader used between a label and its value on catalog rows. */
+  .leader {
+    flex: 1 1 auto;
+    border-bottom: 1px dotted hsl(var(--border));
+    margin: 0 0.5rem 0.3rem;
+    min-width: 1rem;
   }
 
   .no-scrollbar::-webkit-scrollbar {

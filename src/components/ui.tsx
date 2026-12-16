@@ -15,23 +15,23 @@ export type ButtonVariant =
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[4px] border border-transparent text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:translate-y-px";
 
 const buttonVariantsMap: Record<ButtonVariant, string> = {
   default: "bg-primary text-primary-foreground hover:bg-primary/90",
-  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+  secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/70",
   outline:
-    "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-  ghost: "hover:bg-accent hover:text-accent-foreground",
+    "border-input bg-card text-foreground hover:border-foreground/30 hover:bg-muted",
+  ghost: "hover:bg-muted hover:text-foreground",
   destructive:
     "bg-destructive text-destructive-foreground hover:bg-destructive/90",
   link: "text-primary underline-offset-4 hover:underline",
 };
 
 const buttonSizeMap: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs",
-  md: "h-10 px-4 py-2",
-  lg: "h-11 px-6 text-base",
+  sm: "h-8 px-3 text-[13px]",
+  md: "h-9 px-4 text-sm",
+  lg: "h-11 px-5 text-sm",
   icon: "h-9 w-9",
 };
 
@@ -81,7 +81,7 @@ export const Input = React.forwardRef<
     <input
       ref={ref}
       className={cn(
-        "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full rounded-[4px] border border-input bg-card px-3 py-2 text-sm shadow-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -97,7 +97,7 @@ export const Textarea = React.forwardRef<
     <textarea
       ref={ref}
       className={cn(
-        "flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "flex min-h-[100px] w-full rounded-[4px] border border-input bg-card px-3 py-2 text-sm shadow-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -113,7 +113,7 @@ export const Select = React.forwardRef<
     <select
       ref={ref}
       className={cn(
-        "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full rounded-[4px] border border-input bg-card px-3 py-2 text-sm shadow-none focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -129,7 +129,7 @@ export function Label({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("text-sm font-medium leading-none", className)}
+      className={cn("text-[13px] font-medium leading-none", className)}
       {...props}
     />
   );
@@ -146,7 +146,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border bg-card text-card-foreground shadow-sm",
+        "rounded-lg border bg-card text-card-foreground shadow-none",
         className,
       )}
       {...props}
@@ -214,14 +214,14 @@ type BadgeVariant =
 
 const badgeVariantsMap: Record<BadgeVariant, string> = {
   default: "border-transparent bg-primary text-primary-foreground",
-  secondary: "border-transparent bg-secondary text-secondary-foreground",
-  outline: "text-foreground",
+  secondary: "border-border bg-secondary text-secondary-foreground",
+  outline: "border-border bg-transparent text-foreground",
   success:
-    "border-transparent bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+    "border-emerald-700/25 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/25 dark:text-emerald-300",
   warning:
-    "border-transparent bg-amber-500/15 text-amber-700 dark:text-amber-400",
+    "border-amber-700/25 bg-amber-500/10 text-amber-800 dark:border-amber-400/25 dark:text-amber-300",
   destructive:
-    "border-transparent bg-destructive/15 text-red-700 dark:text-red-400",
+    "border-destructive/30 bg-destructive/10 text-destructive dark:text-red-300",
 };
 
 export function Badge({
@@ -232,7 +232,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-[11px] font-medium tracking-wide",
         badgeVariantsMap[variant],
         className,
       )}
@@ -278,16 +278,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-16 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-secondary/20 px-6 py-16 text-center",
         className,
       )}
     >
       {icon ? (
-        <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">
+        <div className="mb-3 grid h-11 w-11 place-items-center rounded-[4px] border bg-card text-muted-foreground">
           {icon}
         </div>
       ) : null}
-      <h3 className="text-base font-semibold">{title}</h3>
+      <h3 className="font-serif text-lg font-semibold">{title}</h3>
       {description ? (
         <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>
       ) : null}
