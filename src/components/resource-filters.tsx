@@ -8,14 +8,12 @@ import {
   Input,
   Label,
   Select,
-  buttonVariants,
 } from "@/components/ui";
 import {
   RESOURCE_TYPES,
   SORT_OPTIONS,
 } from "@/lib/constants";
 import type { Taxonomy } from "@/lib/taxonomy";
-import { cn } from "@/lib/utils";
 
 type Current = {
   q?: string;
@@ -79,11 +77,11 @@ export function ResourceFilters({
     <form
       action="/resources"
       method="get"
-      className="rounded-xl border bg-card p-4 shadow-sm lg:sticky lg:top-20"
+      className="rounded-[4px] border bg-card p-4 lg:sticky lg:top-20"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Filter className="h-4 w-4" /> Filters
+      <div className="mb-4 flex items-center justify-between border-b pb-3">
+        <h2 className="flex items-center gap-2 font-serif text-base font-semibold">
+          <Filter className="h-4 w-4 text-brand" /> Refine the shelf
         </h2>
         {hasFilters ? (
           <Link
@@ -216,7 +214,7 @@ export function ResourceFilters({
             </option>
             {subjects.map((subject) => (
               <option key={subject.id} value={subject.id}>
-                {subject.code} — {subject.name}
+                {subject.code} / {subject.name}
               </option>
             ))}
           </Select>
@@ -249,18 +247,15 @@ export function ResourceFilters({
       </div>
 
       <div className="mt-5 border-t pt-4">
-        <p className="mb-2 text-xs font-medium text-muted-foreground">
+        <p className="mb-2 font-mono text-[11px] text-muted-foreground">
           Quick picks
         </p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-x-3 gap-y-1">
           {RESOURCE_TYPES.slice(0, 4).map((type) => (
             <Link
               key={type.value}
               href={`/resources?type=${type.value}`}
-              className={cn(
-                buttonVariants({ variant: "outline", size: "sm" }),
-                "h-7 px-2 text-[11px]",
-              )}
+              className="text-xs text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-brand"
             >
               {type.label}
             </Link>

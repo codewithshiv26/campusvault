@@ -55,20 +55,17 @@ export default async function ResourcesPage({
 
   return (
     <>
-      <section className="border-b bg-muted/20">
-        <div className="container py-8">
+      <section className="border-b bg-secondary/30">
+        <div className="container py-9">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                The vault
-              </p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                Browse resources
+            <div className="border-l-2 border-brand pl-4">
+              <h1 className="text-3xl font-semibold tracking-tight">
+                Browse the archive
               </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">
                 {data.total} resource{data.total === 1 ? "" : "s"} across{" "}
                 {taxonomy.colleges.length} colleges and{" "}
-                {taxonomy.semesters.length} semesters.
+                {taxonomy.semesters.length} semesters
               </p>
             </div>
             <Link href="/resources/new" className={buttonVariants()}>
@@ -77,21 +74,23 @@ export default async function ResourcesPage({
           </div>
 
           {tags.length > 0 ? (
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
-              <span className="flex items-center gap-1 text-muted-foreground">
-                <Filter className="h-3 w-3" /> Trending:
+            <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs">
+              <span className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                <Filter className="h-3 w-3" /> Trending
               </span>
               {tags.map((tag) => (
                 <Link
                   key={tag.slug}
                   href={`/resources?tag=${tag.slug}`}
                   className={cn(
-                    "rounded-full border bg-background px-2.5 py-1 text-muted-foreground transition-colors hover:border-indigo-500/40 hover:text-foreground",
-                    query.tag === tag.slug && "border-indigo-500/50 text-foreground",
+                    "text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground hover:decoration-brand",
+                    query.tag === tag.slug && "text-foreground decoration-brand",
                   )}
                 >
                   #{tag.name}
-                  <span className="ml-1 text-muted-foreground/70">{tag.count}</span>
+                  <span className="ml-1 font-mono text-[10px] text-muted-foreground/70">
+                    {tag.count}
+                  </span>
                 </Link>
               ))}
             </div>
@@ -107,20 +106,20 @@ export default async function ResourcesPage({
 
           <div className="min-w-0">
             {!parsed.success ? (
-              <p className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
+              <p className="mb-4 rounded-[4px] border border-amber-600/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-300">
                 Some filters looked invalid and were ignored. Try choosing from
                 the lists.
               </p>
             ) : null}
 
-            <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+            <div className="mb-5 flex flex-wrap items-center gap-2 text-sm">
               {query.q ? (
                 <Badge variant="secondary">Search: {query.q}</Badge>
               ) : null}
               {activeType ? <Badge variant="secondary">{activeType}</Badge> : null}
               {activeSubject ? (
                 <Badge variant="secondary">
-                  {activeSubject.code} · {activeSubject.name}
+                  {activeSubject.code} / {activeSubject.name}
                 </Badge>
               ) : null}
               {query.tag ? <Badge variant="secondary">#{query.tag}</Badge> : null}
@@ -136,7 +135,7 @@ export default async function ResourcesPage({
               query.uploader ? (
                 <Link
                   href="/resources"
-                  className="text-xs text-muted-foreground hover:text-foreground"
+                  className="text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
                 >
                   Clear all
                 </Link>

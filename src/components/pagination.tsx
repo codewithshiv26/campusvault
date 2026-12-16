@@ -49,7 +49,7 @@ export function Pagination({
         href={href(Math.max(1, page - 1))}
         aria-disabled={page === 1}
         className={cn(
-          "inline-flex h-9 items-center gap-1 rounded-md border px-3 text-sm",
+          "inline-flex h-9 items-center gap-1 rounded-[3px] border px-3 text-sm",
           page === 1
             ? "pointer-events-none opacity-50"
             : "hover:bg-accent",
@@ -69,7 +69,7 @@ export function Pagination({
             href={href(item)}
             aria-current={item === page ? "page" : undefined}
             className={cn(
-              "inline-flex h-9 w-9 items-center justify-center rounded-md border text-sm",
+              "inline-flex h-9 w-9 items-center justify-center rounded-[3px] border text-sm",
               item === page
                 ? "border-primary bg-primary text-primary-foreground"
                 : "hover:bg-accent",
@@ -84,7 +84,7 @@ export function Pagination({
         href={href(Math.min(pageCount, page + 1))}
         aria-disabled={page === pageCount}
         className={cn(
-          "inline-flex h-9 items-center gap-1 rounded-md border px-3 text-sm",
+          "inline-flex h-9 items-center gap-1 rounded-[3px] border px-3 text-sm",
           page === pageCount
             ? "pointer-events-none opacity-50"
             : "hover:bg-accent",
