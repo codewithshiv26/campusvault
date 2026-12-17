@@ -16,6 +16,7 @@ import {
 import { patchJson } from "@/lib/client";
 import { initials } from "@/lib/utils";
 import type { TaxonomyData } from "@/lib/types";
+import { defaultCollegeId } from "@/lib/defaults";
 
 export type ProfileInitial = {
   id: string;
@@ -38,7 +39,9 @@ export function ProfileSettingsForm({
   const [name, setName] = useState(initial.name);
   const [bio, setBio] = useState(initial.bio ?? "");
   const [avatarUrl, setAvatarUrl] = useState(initial.avatarUrl ?? "");
-  const [collegeId, setCollegeId] = useState(initial.collegeId ?? "");
+  const [collegeId, setCollegeId] = useState(
+    initial.collegeId ?? defaultCollegeId(taxonomy),
+  );
   const [branchId, setBranchId] = useState(initial.branchId ?? "");
   const [semesterId, setSemesterId] = useState(initial.semesterId ?? "");
   const [loading, setLoading] = useState(false);

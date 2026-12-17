@@ -1,8 +1,8 @@
 /**
  * CampusVault seed script.
  *
- * Creates a realistic demo dataset: 3 colleges, 6 branches, 8 semesters,
- * ~96 subjects, 7 users, 30 resources (with versions, ratings, comments,
+ * Creates a realistic demo dataset: 4 colleges, 9 branches, 8 semesters,
+ * ~144 subjects, 7 users, 30 resources (with versions, ratings, comments,
  * bookmarks, reports) and tiny generated PDF files.
  *
  * Run with: pnpm db:seed
@@ -10,7 +10,7 @@
 import "dotenv/config";
 
 import { createHash } from "node:crypto";
-import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   PrismaClient,
@@ -74,6 +74,16 @@ function makePdf(title: string, subtitle: string): Buffer {
 /* -------------------------------------------------------------------------- */
 
 const COLLEGES = [
+  {
+    name: "Abes Engineering College",
+    slug: "abes",
+    city: "Ghaziabad",
+    branches: [
+      { name: "Computer Science & Engineering", code: "CSE" },
+      { name: "Electronics & Communication Engineering", code: "ECE" },
+      { name: "Mechanical Engineering", code: "MECH" },
+    ],
+  },
   {
     name: "National Institute of Technology, Trichy",
     slug: "nit-trichy",
@@ -358,11 +368,28 @@ async function ensureAdmin(
   return { adminEmail, adminPassword, created: true };
 }
 
+/**
+ * Drops the cached responses of the Next.js data cache.
+ *
+ * The catalogue is cached between requests, so a taxonomy that was changed
+ * by this script would only show up after the cache expired. Clearing the
+ * cache makes the change visible immediately.
+ */
+async function clearNextDataCache() {
+  for (const directory of [".next/cache/fetch-cache", ".next-dev/cache/fetch-cache"]) {
+    await rm(path.join(process.cwd(), directory), {
+      recursive: true,
+      force: true,
+    });
+  }
+}
+
 async function main() {
   if (TAXONOMY_ONLY) {
     console.log("🌱 Seeding taxonomy only (no demo resources or users)...");
     const { collegeRecords, semesters, subjectCount } = await seedTaxonomy();
     const admin = await ensureAdmin(collegeRecords, semesters);
+    await clearNextDataCache();
 
     console.log(`  • ${semesters.length} semesters`);
     console.log(`  • ${collegeRecords.length} colleges`);
@@ -374,6 +401,9 @@ async function main() {
       `  • admin ${admin.adminEmail} ${admin.created ? "created" : "already existed"}`,
     );
     console.log("\n✅ Taxonomy seed complete. Nothing was deleted.\n");
+    console.log(
+      "The cached catalogue was cleared. Restart the dev server if the new taxonomy does not show up yet.\n",
+    );
     return;
   }
 

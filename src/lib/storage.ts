@@ -224,7 +224,7 @@ export function supabasePublicUrl(path: string): string {
 /**
  * Creates a short-lived signed upload URL.
  *
- * The browser uploads straight to Supabase, so a 25 MB file never passes
+ * The browser uploads straight to Supabase, so a large file never passes
  * through the application server (which would hit the request body limit on
  * serverless hosts).
  */

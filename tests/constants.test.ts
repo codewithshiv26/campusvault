@@ -29,8 +29,8 @@ describe("maxUploadMb", () => {
     }
   });
 
-  it("never allows more than 100 MB", () => {
+  it("never allows more than 200 MB", () => {
     process.env.MAX_UPLOAD_MB = "500";
-    expect(maxUploadMb()).toBe(100);
+    expect(maxUploadMb()).toBe(200);
   });
 });

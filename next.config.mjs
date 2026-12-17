@@ -2,10 +2,14 @@
 const nextConfig = {
   reactStrictMode: true,
   output: "standalone",
+  // The dev server writes to its own directory. A production build replaces
+  // `.next` wholesale, and a running dev server that shares that directory
+  // loses its compiled chunks and answers every route with a 500.
+  distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   // Lint is available via `pnpm lint`; TypeScript still gates the build.
   eslint: { ignoreDuringBuilds: true },
   experimental: {
-    serverActions: { bodySizeLimit: "30mb" },
+    serverActions: { bodySizeLimit: "60mb" },
   },
   images: {
     remotePatterns: [

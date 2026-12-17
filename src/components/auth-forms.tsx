@@ -15,6 +15,7 @@ import {
 import { postJson } from "@/lib/client";
 import { safeNextPath } from "@/lib/utils";
 import type { TaxonomyData } from "@/lib/types";
+import { defaultCollegeId } from "@/lib/defaults";
 
 function FormError({ message }: { message: string | null }) {
   if (!message) return null;
@@ -147,7 +148,7 @@ export function RegisterForm({ taxonomy }: { taxonomy: TaxonomyData }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [collegeId, setCollegeId] = useState("");
+  const [collegeId, setCollegeId] = useState(defaultCollegeId(taxonomy));
   const [branchId, setBranchId] = useState("");
 
   const branches = collegeId

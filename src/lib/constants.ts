@@ -70,7 +70,7 @@ export type SortValue = (typeof SORT_VALUES)[number];
 
 export const PAGE_SIZE = 12;
 
-export const DEFAULT_MAX_UPLOAD_MB = 25;
+export const DEFAULT_MAX_UPLOAD_MB = 50;
 
 /**
  * The upload limit in megabytes.
@@ -86,7 +86,9 @@ export function maxUploadMb(): number {
     Number.isFinite(configured) && configured > 0
       ? configured
       : DEFAULT_MAX_UPLOAD_MB;
-  return Math.min(safe, 100);
+  // Hard ceiling: a bigger file would time out the request on a normal
+  // host and is never a paper, note or lab file.
+  return Math.min(safe, 200);
 }
 
 export const ALLOWED_EXTENSIONS = [

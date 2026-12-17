@@ -15,7 +15,7 @@ Built with **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 - `schema.org` `LearningResource` markup and canonical/Twitter metadata on every resource page, so shared links render a proper card in search results and social posts.
 - Downloads with a server-side download counter, 5-star ratings, like/upvote, bookmarks, comments and abuse reports.
 - Personal dashboard (uploads, downloads, bookmarks, comments, stats), public user profiles and a profile-settings page (name, bio, avatar URL, academic details).
-- Upload flow for PDF, DOC, DOCX, PPT, PPTX, PNG and JPG (max 25 MB by default) with client and server validation.
+- Upload flow for PDF, DOC, DOCX, PPT, PPTX, PNG and JPG (max 50 MB by default, configurable up to 200 MB) with client and server validation.
 - Versioned uploads: publishing a new version of a resource keeps the old file and history.
 
 ### Staff/admin
@@ -102,7 +102,7 @@ Copy `.env.example` to `.env` (local) or `.env.deploy` (deploy script). Never co
 | `SMTP_USER` / `SMTP_PASS` | no | empty | SMTP credentials. |
 | `SMTP_FROM` | no | `CampusVault <no-reply@campusvault.app>` | From address. |
 | `REQUIRE_UPLOAD_APPROVAL` | no | `false` | When `true`, uploads start `PENDING` and need moderator approval. |
-| `MAX_UPLOAD_MB` | no | `25` | Client/server upload limit in MB. |
+| `MAX_UPLOAD_MB` | no | `50` | Client/server upload limit in MB (max 200). |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` | no | demo admin | Credentials promoted to ADMIN by the seed. |
 | `VERCEL_TOKEN` / `VERCEL_PROJECT_NAME` | deploy only | — | Used by `deploy.sh`, never by the running app. |
 

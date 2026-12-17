@@ -14,6 +14,7 @@ import {
 import { ResourceActions } from "@/components/resource-actions";
 import { ResourceComments } from "@/components/resource-comments";
 import { VersionDownload } from "@/components/version-download";
+import { PdfPreview } from "@/components/pdf-preview";
 import { ResourceTypeBadge } from "@/components/resource-badge";
 import { Stars } from "@/components/stars";
 import {
@@ -22,6 +23,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  buttonVariants,
 } from "@/components/ui";
 import { getSession } from "@/lib/session";
 import { canManageResource, getResourceDetail } from "@/lib/resources";
@@ -34,6 +36,26 @@ import {
 } from "@/lib/structured-data";
 
 type Context = { params: Promise<{ id: string }> };
+
+/** Human name of an Office document type. */
+function officeLabel(mimeType: string): string {
+  if (mimeType.includes("wordprocessingml")) return "Word document";
+  if (mimeType.includes("msword")) return "Word document";
+  if (mimeType.includes("presentationml")) return "PowerPoint presentation";
+  if (mimeType.includes("mspowerpoint")) return "PowerPoint presentation";
+  return "document";
+}
+
+/** The application that can open the document. */
+function officeApp(mimeType: string): string {
+  if (mimeType.includes("presentationml") || mimeType.includes("mspowerpoint")) {
+    return "PowerPoint or Google Slides";
+  }
+  if (mimeType.includes("wordprocessingml") || mimeType.includes("msword")) {
+    return "Word or Google Docs";
+  }
+  return "its native app";
+}
 
 export async function generateMetadata({ params }: Context): Promise<Metadata> {
   const { id } = await params;
@@ -217,43 +239,67 @@ export default async function ResourceDetailPage({ params }: Context) {
               <CardTitle className="font-serif text-base font-semibold">
                 Preview
               </CardTitle>
-              <a
-                href={resource.fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
-              >
-                Open in new tab <ExternalLink className="h-3 w-3" />
-              </a>
+              <div className="flex items-center gap-3">
+                <a
+                  href={resource.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                >
+                  Open in new tab <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               {isImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={resource.fileUrl}
-                  alt={resource.title}
-                  className="max-h-[640px] w-full bg-muted object-contain"
-                />
+                <a href={resource.fileUrl} target="_blank" rel="noopener noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={resource.fileUrl}
+                    alt={resource.title}
+                    className="max-h-[640px] w-full bg-muted object-contain"
+                  />
+                </a>
               ) : isPdf ? (
-                <iframe
-                  src={`${resource.fileUrl}#view=FitH`}
-                  title={`Preview of ${resource.title}`}
-                  className="h-[600px] w-full bg-muted"
+                // The PDF is drawn with PDF.js instead of the browser's own
+                // viewer: an embedded PDF is a blank frame in several
+                // browsers (and on every mobile Safari), which is why the
+                // reader is part of the app.
+                <PdfPreview
+                  url={resource.fileUrl}
+                  fileName={resource.fileName}
                 />
               ) : (
                 <div className="paper-lines flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
                   <FileText className="h-10 w-10 text-muted-foreground/60" />
                   <div>
                     <p className="font-serif text-lg font-semibold">
-                      Preview isn&apos;t available
+                      No inline preview for this format
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Download the file to view it in{" "}
-                      {resource.mimeType === "application/pdf"
-                        ? "a PDF reader"
-                        : "its native app"}
-                      .
+                      {resource.fileName} is a{" "}
+                      {officeLabel(resource.mimeType)}. Open it in a new tab or
+                      download it to read the content in{" "}
+                      {officeApp(resource.mimeType)}.
                     </p>
+                  </div>
+                  <div className="mt-2 flex flex-wrap justify-center gap-2">
+                    <a
+                      href={resource.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonVariants({ size: "sm" })}
+                    >
+                      Open in new tab
+                    </a>
+                    <a
+                      href={`${resource.fileUrl}?download=1&name=${encodeURIComponent(
+                        resource.fileName,
+                      )}`}
+                      className={buttonVariants({ size: "sm", variant: "outline" })}
+                    >
+                      Download
+                    </a>
                   </div>
                 </div>
               )}

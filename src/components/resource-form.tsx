@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AlertCircle, FileUp, UploadCloud, X } from "lucide-react";
 import {
@@ -12,6 +12,7 @@ import {
   Spinner,
   Textarea,
 } from "@/components/ui";
+import { PdfPreview } from "@/components/pdf-preview";
 import {
   ACCEPT_ATTRIBUTE,
   MIME_BY_EXTENSION,
@@ -25,6 +26,7 @@ import {
   type SupabaseUploadTarget,
 } from "@/lib/client";
 import { cn, formatBytes } from "@/lib/utils";
+import { defaultCollegeId } from "@/lib/defaults";
 import type { TaxonomyData } from "@/lib/types";
 
 type InitialResource = {
@@ -84,15 +86,26 @@ export function ResourceForm({
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [collegeId, setCollegeId] = useState(initial?.collegeId ?? "");
+  const [collegeId, setCollegeId] = useState(
+    initial?.collegeId ?? defaultCollegeId(taxonomy),
+  );
   const [branchId, setBranchId] = useState(initial?.branchId ?? "");
   const [semesterId, setSemesterId] = useState(initial?.semesterId ?? "");
   const [subjectId, setSubjectId] = useState(initial?.subjectId ?? "");
   const [type, setType] = useState(initial?.type ?? "PYQ");
   const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // The object URL of the selected file has to be released again, otherwise
+  // the browser keeps the file in memory until the page is closed.
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const branches = useMemo(
     () =>
@@ -115,6 +128,7 @@ export function ResourceForm({
 
   function pickFile(selected: File | null) {
     setError(null);
+    setPreviewUrl(null);
     if (!selected) {
       setFile(null);
       return;
@@ -126,6 +140,12 @@ export function ResourceForm({
       return;
     }
     setFile(selected);
+    // Images and PDFs can be shown straight from the browser, so the uploader
+    // can check the file before it is published.
+    const type = mimeFor(selected);
+    if (type.startsWith("image/") || type === "application/pdf") {
+      setPreviewUrl(URL.createObjectURL(selected));
+    }
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -515,6 +535,24 @@ export function ResourceForm({
                     {initial.fileName}
                   </span>
                 </p>
+              ) : null}
+
+              {previewUrl && file ? (
+                <figure className="mt-3 overflow-hidden rounded-[4px] border bg-secondary/30">
+                  <figcaption className="border-b px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Preview — {file.name}
+                  </figcaption>
+                  {mimeFor(file) === "application/pdf" ? (
+                    <PdfPreview url={previewUrl} fileName={file.name} />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewUrl}
+                      alt={`Preview of ${file.name}`}
+                      className="max-h-[420px] w-full bg-background object-contain"
+                    />
+                  )}
+                </figure>
               ) : null}
 
               {progress > 0 && progress < 100 ? (

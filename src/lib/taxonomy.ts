@@ -85,7 +85,10 @@ const loadTaxonomy = async (): Promise<Taxonomy> => {
 
 const cachedTaxonomy = unstable_cache(loadTaxonomy, ["taxonomy"], {
   tags: ["taxonomy"],
-  revalidate: 600,
+  // Short enough that a change made outside the admin console (for example
+  // by the taxonomy seed) shows up quickly, long enough to keep the catalogue
+  // query off the hot path.
+  revalidate: 120,
 });
 
 /**
